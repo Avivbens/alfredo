@@ -1,3 +1,13 @@
+## 1.1.1 (2026-11-29)
+
+### 🩹 Fixes
+
+- **rename:** rename script ([6c0090c](https://github.com/Avivbens/alfredo/commit/6c0090c))
+
+### ❤️ Thank You
+
+- Aviv Ben Shahar
+
 ## 1.1.0 (2026-11-22)
 
 ### 🚀 Features

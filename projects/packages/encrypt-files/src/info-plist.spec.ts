@@ -50,7 +50,7 @@ describe('info.plist', () => {
       type: 11,
       scriptargtype: 1,
       concurrently: false,
-      script: './esbuild/assets/run-node.sh esbuild/encrypt-files.js "$@"',
+      script: './esbuild/assets/run-node.sh esbuild/run.js "$@"',
     });
   });
 

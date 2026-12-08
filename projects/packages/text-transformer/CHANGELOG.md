@@ -1,3 +1,13 @@
+## 6.1.0 (2026-12-08)
+
+### 🚀 Features
+
+- **text-transformer:** add the `ste` and `ste-report` tones ([6bc494e](https://github.com/Avivbens/alfredo/commit/6bc494e))
+
+### ❤️ Thank You
+
+- Aviv Ben Shahar
+
 ## 6.0.3 (2026-11-07)
 
 This was a version bump only for text-transformer to align it with other projects, there were no code changes.

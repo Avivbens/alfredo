@@ -36,7 +36,7 @@ describe('password-prompt.service', () => {
       await promptPassword(2, 'Archive.zip');
 
       expect(showDialog.mock.calls[0]?.[0]).toMatchObject({
-        title: 'Encrypt Files',
+        title: 'File Tools',
         buttons: ['Cancel', 'Generate', 'Encrypt'],
         defaultButton: 'Encrypt',
         answer: 'hidden',
@@ -51,7 +51,7 @@ describe('password-prompt.service', () => {
       expect(choice).toEqual({ kind: 'generated', password: GENERATED });
       expect(copyToClipboard).toHaveBeenCalledWith(GENERATED, { sensitive: true });
       expect(showDialog.mock.calls[1]?.[0]).toEqual({
-        title: 'Encrypt Files',
+        title: 'File Tools',
         message: `Password copied to the clipboard:\n${GENERATED}\n\nShare it with whoever opens the zip.`,
         buttons: ['Cancel', 'Encrypt'],
         defaultButton: 'Encrypt',
@@ -77,8 +77,8 @@ describe('password-prompt.service', () => {
       expect(choice).toEqual({ kind: 'typed', password: 'long-enough' });
       expect(shownMessages()).toEqual(['Password for 2 items → Archive.zip', 'Type the password again']);
       expect(showDialog.mock.calls.map(([options]) => [options.title, options.answer])).toEqual([
-        ['Encrypt Files', 'hidden'],
-        ['Encrypt Files', 'hidden'],
+        ['File Tools', 'hidden'],
+        ['File Tools', 'hidden'],
       ]);
     });
 

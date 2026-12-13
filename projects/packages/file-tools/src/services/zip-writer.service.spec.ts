@@ -63,7 +63,7 @@ describe('zip-writer.service', () => {
   let sources: ZipSource[];
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'encrypt-files-writer-'));
+    dir = await mkdtemp(join(tmpdir(), 'file-tools-writer-'));
     out = join(dir, 'out');
     binary = randomBytes(64 * 1024);
     await mkdir(join(dir, 'Photos'));

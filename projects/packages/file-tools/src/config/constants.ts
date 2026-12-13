@@ -1,5 +1,5 @@
 export const ARCHIVE_NAME = 'Archive.zip';
-export const DIALOG_TITLE = 'Encrypt Files';
+export const DIALOG_TITLE = 'File Tools';
 
 /** WinZip AES derives its key with only 1,000 PBKDF2 rounds, so a short password is cheap to guess */
 export const MIN_PASSWORD_LENGTH = 8;

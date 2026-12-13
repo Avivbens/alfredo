@@ -35,7 +35,7 @@ describe('info.plist', () => {
       acceptsmulti: 1,
       acceptstext: false,
       acceptsurls: false,
-      name: 'Encrypt with Password',
+      name: 'File Tools: Encrypt with Password',
     });
   });
 
@@ -64,7 +64,7 @@ describe('info.plist', () => {
     expect(targets[0]?.config).toMatchObject({
       text: '{query}',
       onlyshowifquerypopulated: true,
-      title: 'Encrypt Files',
+      title: 'File Tools',
     });
   });
 

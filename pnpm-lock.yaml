@@ -394,7 +394,13 @@ importers:
         specifier: workspace:*
         version: link:../../libs/updater
 
-  projects/packages/encrypt-files:
+  projects/packages/engage-contact:
+    dependencies:
+      '@alfredo/updater':
+        specifier: workspace:*
+        version: link:../../libs/updater
+
+  projects/packages/file-tools:
     dependencies:
       '@alfredo/clipboard':
         specifier: workspace:*
@@ -402,12 +408,6 @@ importers:
       '@alfredo/dialog':
         specifier: workspace:*
         version: link:../../libs/dialog
-
-  projects/packages/engage-contact:
-    dependencies:
-      '@alfredo/updater':
-        specifier: workspace:*
-        version: link:../../libs/updater
 
   projects/packages/jira-master:
     dependencies:

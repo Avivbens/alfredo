@@ -48,7 +48,7 @@ describe('output-path.util', () => {
     let dir: string;
 
     beforeEach(async () => {
-      dir = await mkdtemp(join(tmpdir(), 'encrypt-files-output-'));
+      dir = await mkdtemp(join(tmpdir(), 'file-tools-output-'));
     });
 
     afterEach(async () => {

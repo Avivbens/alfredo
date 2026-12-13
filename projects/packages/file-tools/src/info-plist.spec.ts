@@ -24,49 +24,74 @@ function targetsOf(workflow: Workflow, source: WorkflowObject | undefined): Work
     .filter((target): target is WorkflowObject => target !== undefined);
 }
 
+const ACTIONS = [{ name: 'File Tools: Encrypt with Password', script: 'lock' }];
+
+function findTrigger(workflow: Workflow, name: string): WorkflowObject | undefined {
+  const triggers = workflow.objects.filter(({ type }) => type === 'alfred.workflow.trigger.universalaction');
+
+  return triggers.find(({ config }) => config['name'] === name);
+}
+
 describe('info.plist', () => {
-  it('should offer one action for files, so it shows in the action menu for a Finder selection', async () => {
+  it('should offer exactly the known actions', async () => {
     const workflow = await loadWorkflow();
     const triggers = workflow.objects.filter(({ type }) => type === 'alfred.workflow.trigger.universalaction');
+    const names = triggers.map(({ config }) => config['name']);
 
-    expect(triggers).toHaveLength(1);
-    expect(triggers[0]?.config).toEqual({
-      acceptsfiles: true,
-      acceptsmulti: 1,
-      acceptstext: false,
-      acceptsurls: false,
-      name: 'File Tools: Encrypt with Password',
-    });
+    expect(names).toEqual(ACTIONS.map(({ name }) => name));
   });
 
-  it('should hand every selected file to the script as its own argument', async () => {
-    const workflow = await loadWorkflow();
-    const trigger = workflow.objects.find(({ type }) => type === 'alfred.workflow.trigger.universalaction');
-    const targets = targetsOf(workflow, trigger);
+  it.each(ACTIONS)(
+    'should offer $name for files, so it shows in the action menu for a Finder selection',
+    async ({ name }) => {
+      const workflow = await loadWorkflow();
+      const trigger = findTrigger(workflow, name);
 
-    expect(targets).toHaveLength(1);
-    expect(targets[0]?.type).toBe('alfred.workflow.action.script');
-    expect(targets[0]?.config).toMatchObject({
-      type: 11,
-      scriptargtype: 1,
-      concurrently: false,
-      script: './esbuild/assets/run-node.sh esbuild/run.js "$@"',
-    });
-  });
+      expect(trigger?.config).toEqual({
+        acceptsfiles: true,
+        acceptsmulti: 1,
+        acceptstext: false,
+        acceptsurls: false,
+        name,
+      });
+    },
+  );
 
-  it('should post the script output as a notification only when there is one, so a cancel stays silent', async () => {
-    const workflow = await loadWorkflow();
-    const script = workflow.objects.find(({ type }) => type === 'alfred.workflow.action.script');
-    const targets = targetsOf(workflow, script);
+  it.each(ACTIONS)(
+    'should hand every selected file to the $script script as its own argument',
+    async ({ name, script }) => {
+      const workflow = await loadWorkflow();
+      const trigger = findTrigger(workflow, name);
+      const targets = targetsOf(workflow, trigger);
 
-    expect(targets).toHaveLength(1);
-    expect(targets[0]?.type).toBe('alfred.workflow.output.notification');
-    expect(targets[0]?.config).toMatchObject({
-      text: '{query}',
-      onlyshowifquerypopulated: true,
-      title: 'File Tools',
-    });
-  });
+      expect(targets).toHaveLength(1);
+      expect(targets[0]?.type).toBe('alfred.workflow.action.script');
+      expect(targets[0]?.config).toMatchObject({
+        type: 11,
+        scriptargtype: 1,
+        concurrently: false,
+        script: `./esbuild/assets/run-node.sh esbuild/${script}.js "$@"`,
+      });
+    },
+  );
+
+  it.each(ACTIONS)(
+    'should post the $script output as a notification only when there is one, so a cancel stays silent',
+    async ({ name }) => {
+      const workflow = await loadWorkflow();
+      const trigger = findTrigger(workflow, name);
+      const [script] = targetsOf(workflow, trigger);
+      const targets = targetsOf(workflow, script);
+
+      expect(targets).toHaveLength(1);
+      expect(targets[0]?.type).toBe('alfred.workflow.output.notification');
+      expect(targets[0]?.config).toMatchObject({
+        text: '{query}',
+        onlyshowifquerypopulated: true,
+        title: 'File Tools',
+      });
+    },
+  );
 
   it('should offer Hide file names as a setting that starts off', async () => {
     const workflow = await loadWorkflow();

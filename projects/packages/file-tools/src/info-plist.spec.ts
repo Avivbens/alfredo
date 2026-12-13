@@ -27,6 +27,7 @@ function targetsOf(workflow: Workflow, source: WorkflowObject | undefined): Work
 const ACTIONS = [
   { name: 'File Tools: Encrypt with Password', script: 'lock' },
   { name: 'File Tools: Decrypt Zip', script: 'unlock' },
+  { name: 'File Tools: Remove Quarantine', script: 'quarantine' },
 ];
 
 function findTrigger(workflow: Workflow, name: string): WorkflowObject | undefined {

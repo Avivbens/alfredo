@@ -4,6 +4,7 @@ import { toFailureMessage } from '../common/failure-message.util';
 import { toItemsLabel } from '../common/items-label.util';
 import { notify } from '../common/notify.util';
 import { findFreePath, toArchiveName } from '../common/output-path.util';
+import { toSelectedPaths } from '../common/selected-paths.util';
 import { settingsSchema } from '../models/settings.model';
 import { collectEntries } from '../services/collect-entries.service';
 import { promptPassword } from '../services/password-prompt.service';
@@ -14,8 +15,7 @@ import { writeEncryptedZip } from '../services/zip-writer.service';
   const alfredClient = new FastAlfred();
 
   try {
-    /** Alfred may hand several selected files over as one tab-separated argument */
-    const paths = alfredClient.inputs.flatMap((input) => input.split('\t')).filter(Boolean);
+    const paths = toSelectedPaths(alfredClient.inputs);
     const [first] = paths;
     if (!first) {
       notify('Select the files to encrypt first');

@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { findFreePath, toArchiveName, toPartialPath, withSuffix } from './output-path.util';
+import { findFreePath, toArchiveName, toDecryptedName, toPartialPath, withSuffix } from './output-path.util';
 
 describe('output-path.util', () => {
   describe('withSuffix', () => {
@@ -15,6 +15,18 @@ describe('output-path.util', () => {
       const suffixed = withSuffix(name, count);
 
       expect(suffixed).toBe(expected);
+    });
+  });
+
+  describe('toDecryptedName', () => {
+    it.each([
+      ['/t/Archive.zip', 'Archive decrypted.zip'],
+      ['/t/Report.pdf.zip', 'Report.pdf decrypted.zip'],
+      ['/t/Backup.ZIP', 'Backup decrypted.zip'],
+    ])('should turn %s into %s', (path, expected) => {
+      const name = toDecryptedName(path);
+
+      expect(name).toBe(expected);
     });
   });
 

@@ -9,6 +9,8 @@ import type { PasswordChoice } from '../models/password-choice.model';
 
 const ENCRYPT = 'Encrypt';
 const GENERATE = 'Generate';
+const DECRYPT = 'Decrypt';
+const WRONG_PASSWORD_LINE = 'Wrong password - try again';
 const CANCELLED: PasswordChoice = { kind: 'cancelled' };
 
 async function askGenerated(): Promise<PasswordChoice> {
@@ -75,4 +77,22 @@ export async function promptPassword(itemCount: number, archiveName: string): Pr
   const items = toItemsLabel(itemCount);
 
   return askTyped(`Password for ${items} → ${archiveName}`, null);
+}
+
+/** Resolves to null on Cancel */
+export async function promptZipPassword(zipName: string, wrongPassword: boolean): Promise<string | null> {
+  const issueLine = wrongPassword ? `\n${WRONG_PASSWORD_LINE}` : '';
+  const message = `Password for ${zipName}${issueLine}`;
+  const reply = await showDialog({
+    title: DIALOG_TITLE,
+    message,
+    buttons: ['Cancel', DECRYPT],
+    defaultButton: DECRYPT,
+    answer: 'hidden',
+  });
+  if (reply.button !== DECRYPT) {
+    return null;
+  }
+
+  return reply.text;
 }

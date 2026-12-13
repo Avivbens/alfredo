@@ -1,11 +1,12 @@
 {
   "name": "file-tools",
   "version": "1.0.0",
-  "description": "Encrypt files and folders into a password-protected AES-256 zip, straight from Alfred's action menu 🔒",
+  "description": "File actions in Alfred's action menu: encrypt files into a password-protected AES-256 zip, and decrypt it back 🔒",
   "keywords": [
     "alfred",
     "workflow",
     "encrypt",
+    "decrypt",
     "zip",
     "password",
     "aes"

@@ -1,6 +1,6 @@
 import { access } from 'node:fs/promises';
 import { basename, dirname, extname, join } from 'node:path';
-import { ARCHIVE_NAME } from '../config/constants';
+import { ARCHIVE_NAME, DECRYPTED_SUFFIX } from '../config/constants';
 
 export function withSuffix(name: string, count: number): string {
   const extension = extname(name);
@@ -17,6 +17,13 @@ export function toArchiveName(paths: string[], hideNames: boolean): string {
 
   const [path = ''] = paths;
   return `${basename(path)}.zip`;
+}
+
+export function toDecryptedName(zipPath: string): string {
+  const extension = extname(zipPath);
+  const stem = basename(zipPath, extension);
+
+  return `${stem} ${DECRYPTED_SUFFIX}.zip`;
 }
 
 async function isTaken(path: string): Promise<boolean> {

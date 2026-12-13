@@ -5,11 +5,11 @@ import { ZipWriter, configure } from '@zip.js/zip.js';
 import type { ZipWriterAddDataOptions } from '@zip.js/zip.js';
 import { toPartialPath } from '../common/output-path.util';
 import { needsContentsZip64, needsZip64 } from '../common/zip64.util';
+import { CONTENTS_NAME } from '../config/constants';
 import type { ZipSource } from '../models/zip-source.model';
 
 /** Strength 3 is AES-256; zip.js never falls back to ZipCrypto while `zipCrypto` stays unset */
 const AES_256 = 3;
-const CONTENTS_NAME = 'Contents.zip';
 
 type EntryEncryption = Pick<ZipWriterAddDataOptions, 'password' | 'encryptionStrength'>;
 type WriteOptions = { hideNames?: boolean };

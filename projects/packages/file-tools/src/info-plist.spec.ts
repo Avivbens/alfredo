@@ -24,7 +24,10 @@ function targetsOf(workflow: Workflow, source: WorkflowObject | undefined): Work
     .filter((target): target is WorkflowObject => target !== undefined);
 }
 
-const ACTIONS = [{ name: 'File Tools: Encrypt with Password', script: 'lock' }];
+const ACTIONS = [
+  { name: 'File Tools: Encrypt with Password', script: 'lock' },
+  { name: 'File Tools: Decrypt Zip', script: 'unlock' },
+];
 
 function findTrigger(workflow: Workflow, name: string): WorkflowObject | undefined {
   const triggers = workflow.objects.filter(({ type }) => type === 'alfred.workflow.trigger.universalaction');

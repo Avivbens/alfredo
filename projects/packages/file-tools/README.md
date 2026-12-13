@@ -10,7 +10,7 @@
 
 > File Tools replaces the Encrypt Files workflow. Delete Encrypt Files in Alfred after you install it.
 
-File actions in Alfred's action menu: encrypt files into a password-protected AES-256 zip, and decrypt it back 🔒
+File actions in Alfred's action menu: encrypt files into a password-protected zip, decrypt it back, and remove the quarantine flag 🧰
 
 ## Features 🥷
 
@@ -18,6 +18,7 @@ File actions in Alfred's action menu: encrypt files into a password-protected AE
 - AES-256 encryption, opened by Mac, iPhone, Windows and Linux unzip apps
 - A strong generated password, copied without leaving it in clipboard history 🔑
 - Turn an encrypted zip back into a plain zip with its password 🔓
+- Remove the macOS quarantine flag from downloaded files and apps 🧹
 
 ## Usage
 
@@ -36,3 +37,8 @@ To open it, use any unzip app with AES support, such as Keka, The Unarchiver or 
 
 Type the password of the selected zip, and a plain `<name> decrypted.zip` appears next to it.
 The encrypted zip stays as it is.
+
+### File Tools: Remove Quarantine
+
+Removes the macOS quarantine flag from the selected files, apps and folders, with everything inside them.
+Use it only on downloads you trust - macOS then opens them without its warning.

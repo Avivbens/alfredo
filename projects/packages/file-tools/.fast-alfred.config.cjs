@@ -9,6 +9,7 @@ const README = `
 
 Pack the files and folders you select into one zip, encrypted with AES-256 behind a password.
 Turn an encrypted zip back into a plain zip.
+Remove the macOS quarantine flag from downloaded files and apps.
 
 ## Usage
 
@@ -27,6 +28,11 @@ To open it, use any unzip app with AES support, such as Keka, The Unarchiver or 
 
 Type the password of the selected zip, and a plain \`<name> decrypted.zip\` appears next to it.
 The encrypted zip stays as it is.
+
+### File Tools: Remove Quarantine
+
+Removes the macOS quarantine flag from the selected files, apps and folders, with everything inside them.
+Use it only on downloads you trust - macOS then opens them without its warning.
 
 To view the workflow codebase, click here:
 ${homepage}

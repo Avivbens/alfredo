@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { promptPassword } from './password-prompt.service';
+import { promptPassword, promptZipPassword } from './password-prompt.service';
 
 const { showDialog, generatePassword, copyToClipboard } = vi.hoisted(() => ({
   showDialog: vi.fn(),
@@ -131,6 +131,43 @@ describe('password-prompt.service', () => {
 
       expect(choice).toEqual({ kind: 'cancelled' });
       expect(showDialog).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('promptZipPassword', () => {
+    it('should ask once with a masked answer and name the zip', async () => {
+      showDialog.mockResolvedValueOnce(answer('Decrypt', 'correct-horse'));
+
+      const password = await promptZipPassword('Archive.zip', false);
+
+      expect(password).toBe('correct-horse');
+      expect(showDialog.mock.calls).toEqual([
+        [
+          {
+            title: 'File Tools',
+            message: 'Password for Archive.zip',
+            buttons: ['Cancel', 'Decrypt'],
+            defaultButton: 'Decrypt',
+            answer: 'hidden',
+          },
+        ],
+      ]);
+    });
+
+    it('should say that the last password was wrong', async () => {
+      showDialog.mockResolvedValueOnce(answer('Decrypt', 'second-try'));
+
+      await promptZipPassword('Archive.zip', true);
+
+      expect(shownMessages()).toEqual(['Password for Archive.zip\nWrong password - try again']);
+    });
+
+    it('should report a cancel', async () => {
+      showDialog.mockResolvedValueOnce(answer('Cancel'));
+
+      const password = await promptZipPassword('Archive.zip', false);
+
+      expect(password).toBeNull();
     });
   });
 });

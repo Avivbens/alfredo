@@ -1,4 +1,7 @@
 export const ARCHIVE_NAME = 'Archive.zip';
+/** The plain inner zip that the Hide file names setting wraps in the encrypted one */
+export const CONTENTS_NAME = 'Contents.zip';
+export const DECRYPTED_SUFFIX = 'decrypted';
 export const DIALOG_TITLE = 'File Tools';
 
 /** WinZip AES derives its key with only 1,000 PBKDF2 rounds, so a short password is cheap to guess */

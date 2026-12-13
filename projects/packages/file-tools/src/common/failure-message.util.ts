@@ -29,9 +29,9 @@ function describeSystemError(error: unknown): string | null {
   return null;
 }
 
-export function toFailureMessage(error: unknown): string {
+export function toFailureMessage(action: string, error: unknown): string {
   const fallback = error instanceof Error ? error.message : String(error);
   const reason = describeSystemError(error) ?? fallback;
 
-  return `Couldn't encrypt - ${reason}`;
+  return `Couldn't ${action} - ${reason}`;
 }

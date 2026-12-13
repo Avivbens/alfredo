@@ -43,6 +43,6 @@ import { writeEncryptedZip } from '../services/zip-writer.service';
     const clipboardNote = choice.kind === 'generated' ? ' - the password is on the clipboard' : '';
     notify(`${summary}${clipboardNote}`);
   } catch (error) {
-    notify(toFailureMessage(error));
+    notify(toFailureMessage('encrypt', error));
   }
 })();

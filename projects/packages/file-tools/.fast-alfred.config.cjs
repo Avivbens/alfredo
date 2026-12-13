@@ -3,7 +3,7 @@ const { author, description, homepage } = require('./package.json');
 const { env } = require('node:process');
 
 const README = `
-#### Thank you for using Encrypt Files! ✨
+#### Thank you for using File Tools! ✨
 
 ## Features
 
@@ -11,7 +11,7 @@ Pack the files and folders you select into one zip, encrypted with AES-256 behin
 
 ## Usage
 
-Select files or folders in Finder, open Alfred's action menu and choose \`Encrypt with Password\`.
+Select files or folders in Finder, open Alfred's action menu and choose \`File Tools: Encrypt with Password\`.
 Type the password twice, and the zip appears next to the first selected item.
 Or press \`Generate\` for a strong password - it is copied to the clipboard without landing in clipboard history.
 
@@ -31,7 +31,7 @@ module.exports = {
     targetDir: resolve(__dirname, '../../../', 'dist', env.NX_TASK_TARGET_PROJECT, 'esbuild'),
   },
   workflowMetadata: {
-    name: 'Encrypt Files',
+    name: 'File Tools',
     createdby: author.name,
     webaddress: homepage,
     description,

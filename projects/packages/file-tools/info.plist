@@ -3,7 +3,7 @@
 <plist version="1.0">
   <dict>
     <key>bundleid</key>
-    <string>com.alfredapp.avivbens.encrypt-files</string>
+    <string>com.alfredapp.avivbens.file-tools</string>
     <key>connections</key>
     <dict>
       <key>A59CC301-334F-4319-8BAB-E1535D2EDE01</key>
@@ -40,7 +40,7 @@
     <key>disabled</key>
     <false></false>
     <key>name</key>
-    <string>Encrypt Files</string>
+    <string>File Tools</string>
     <key>objects</key>
     <array>
       <dict>
@@ -55,7 +55,7 @@
           <key>acceptsurls</key>
           <false></false>
           <key>name</key>
-          <string>Encrypt with Password</string>
+          <string>File Tools: Encrypt with Password</string>
         </dict>
         <key>type</key>
         <string>alfred.workflow.trigger.universalaction</string>
@@ -99,7 +99,7 @@
           <key>text</key>
           <string>{query}</string>
           <key>title</key>
-          <string>Encrypt Files</string>
+          <string>File Tools</string>
         </dict>
         <key>type</key>
         <string>alfred.workflow.output.notification</string>
@@ -110,7 +110,7 @@
       </dict>
     </array>
     <key>readme</key>
-    <string>#### Thank you for using Encrypt Files! ✨
+    <string>#### Thank you for using File Tools! ✨
 
 ## Features
 
@@ -118,7 +118,7 @@ Pack the files and folders you select into one zip, encrypted with AES-256 behin
 
 ## Usage
 
-Select files or folders in Finder, open Alfred's action menu and choose `Encrypt with Password`.
+Select files or folders in Finder, open Alfred's action menu and choose `File Tools: Encrypt with Password`.
 Type the password twice, and the zip appears next to the first selected item.
 Or press `Generate` for a strong password - it is copied to the clipboard without landing in clipboard history.
 
@@ -175,7 +175,7 @@ https://github.com/Avivbens/alfredo</string>
       </dict>
     </array>
     <key>version</key>
-    <string>1.1.1</string>
+    <string>1.0.0</string>
     <key>webaddress</key>
     <string>https://github.com/Avivbens/alfredo</string>
   </dict>

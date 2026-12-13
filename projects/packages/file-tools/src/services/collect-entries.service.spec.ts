@@ -13,7 +13,7 @@ describe('collect-entries.service', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'encrypt-files-collect-'));
+    dir = await mkdtemp(join(tmpdir(), 'file-tools-collect-'));
     await mkdir(join(dir, 'Photos', 'Empty'), { recursive: true });
     await mkdir(join(dir, 'a'));
     await mkdir(join(dir, 'b'));

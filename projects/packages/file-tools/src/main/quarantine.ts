@@ -16,7 +16,7 @@ import { removeQuarantine } from '../services/quarantine.service';
     }
 
     const results = await Promise.all(paths.map((path) => removeQuarantine(path)));
-    const failedPaths = paths.filter((_, index) => !results[index]);
+    const failedPaths = results.filter(({ removed }) => !removed).map(({ path }) => path);
     const clearedCount = paths.length - failedPaths.length;
     const summary = toQuarantineSummary(clearedCount, failedPaths);
     notify(summary);

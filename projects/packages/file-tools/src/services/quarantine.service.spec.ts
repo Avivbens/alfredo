@@ -20,9 +20,9 @@ describe('quarantine.service', () => {
     it('should run the system xattr on everything inside the item, since an app is a folder', async () => {
       execFile.mockImplementation(finishWith(null));
 
-      const removed = await removeQuarantine('/t/Tool.app');
+      const result = await removeQuarantine('/t/Tool.app');
 
-      expect(removed).toBe(true);
+      expect(result).toEqual({ path: '/t/Tool.app', removed: true });
       expect(execFile).toHaveBeenCalledWith(
         '/usr/bin/xattr',
         ['-dr', 'com.apple.quarantine', '/t/Tool.app'],
@@ -34,9 +34,9 @@ describe('quarantine.service', () => {
       const failure = new Error('xattr: No such file: /t/gone.txt');
       execFile.mockImplementation(finishWith(failure));
 
-      const removed = await removeQuarantine('/t/gone.txt');
+      const result = await removeQuarantine('/t/gone.txt');
 
-      expect(removed).toBe(false);
+      expect(result).toEqual({ path: '/t/gone.txt', removed: false });
     });
   });
 });

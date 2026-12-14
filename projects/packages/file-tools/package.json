@@ -1,6 +1,6 @@
 {
   "name": "file-tools",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "File actions in Alfred's action menu: encrypt files into a password-protected zip, decrypt it back, and remove the quarantine flag 🧰",
   "keywords": [
     "alfred",

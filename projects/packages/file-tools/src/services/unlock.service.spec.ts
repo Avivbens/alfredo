@@ -31,7 +31,7 @@ describe('unlock.service', () => {
       promptOpenPassword.mockResolvedValueOnce('correct-horse');
       writeDecryptedZip.mockResolvedValueOnce('decrypted');
 
-      const line = await unlockZip(ZIP);
+      const { line } = await unlockZip(ZIP, []);
 
       expect(line).toBe('Decrypted Archive.zip → Archive decrypted.zip');
       expect(findFreePath).toHaveBeenCalledWith('/t', 'Archive decrypted.zip');
@@ -43,7 +43,7 @@ describe('unlock.service', () => {
       promptOpenPassword.mockResolvedValueOnce('first-try').mockResolvedValueOnce('correct-horse');
       writeDecryptedZip.mockResolvedValueOnce('wrong-password').mockResolvedValueOnce('decrypted');
 
-      const line = await unlockZip(ZIP);
+      const { line } = await unlockZip(ZIP, []);
 
       expect(line).toBe('Decrypted Archive.zip → Archive decrypted.zip');
       expect(promptOpenPassword.mock.calls).toEqual([
@@ -52,10 +52,20 @@ describe('unlock.service', () => {
       ]);
     });
 
+    it('should try the password of an earlier zip before it asks, and report the one that fitted', async () => {
+      writeDecryptedZip.mockResolvedValueOnce('wrong-password').mockResolvedValueOnce('decrypted');
+
+      const report = await unlockZip(ZIP, ['other-pw', 'shared-pw']);
+
+      expect(report).toEqual({ line: 'Decrypted Archive.zip → Archive decrypted.zip', password: 'shared-pw' });
+      expect(writeDecryptedZip.mock.calls.map(([, , password]) => password)).toEqual(['other-pw', 'shared-pw']);
+      expect(promptOpenPassword).not.toHaveBeenCalled();
+    });
+
     it('should stay silent and write nothing on a cancel', async () => {
       promptOpenPassword.mockResolvedValueOnce(null);
 
-      const line = await unlockZip(ZIP);
+      const { line } = await unlockZip(ZIP, []);
 
       expect(line).toBeNull();
       expect(writeDecryptedZip).not.toHaveBeenCalled();
@@ -68,7 +78,7 @@ describe('unlock.service', () => {
     ])('should not ask for a password when the zip is %s', async (state, expected) => {
       readZipState.mockResolvedValue(state);
 
-      const line = await unlockZip(ZIP);
+      const { line } = await unlockZip(ZIP, []);
 
       expect(line).toBe(expected);
       expect(promptOpenPassword).not.toHaveBeenCalled();

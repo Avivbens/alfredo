@@ -2,51 +2,40 @@ import { rm } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { findFreePath, toSuffixedName } from '../common/output-path.util';
 import { DECRYPTED_SUFFIX } from '../config/constants';
-import { promptOpenPassword } from './password-prompt.service';
-import type { OpenIssue } from './password-prompt.service';
+import { writeWithPasswords } from './password-retry.service';
+import type { DecryptReport } from './password-retry.service';
 import { readPdfState, writeDecryptedPdf } from './pdf.service';
 import { revealInFinder } from './reveal.service';
 
-type DecryptEnd = 'written' | 'cancelled' | 'failed';
-
-async function decryptWithPrompt(pdfPath: string, destination: string, issue: OpenIssue | null): Promise<DecryptEnd> {
-  const password = await promptOpenPassword(basename(pdfPath), issue);
-  if (password === null) {
-    return 'cancelled';
-  }
-
-  const outcome = await writeDecryptedPdf(pdfPath, destination, password);
-  if (outcome === 'wrong-password' || outcome === 'owner-needed') {
-    return decryptWithPrompt(pdfPath, destination, outcome);
-  }
-
-  return outcome;
+function toReport(line: string | null): DecryptReport {
+  return { line, password: null };
 }
 
-/** Returns the notification line for this PDF, or null when the user cancelled */
-export async function decryptPdf(pdfPath: string): Promise<string | null> {
+export async function decryptPdf(pdfPath: string, knownPasswords: readonly string[]): Promise<DecryptReport> {
   const name = basename(pdfPath);
   const state = await readPdfState(pdfPath);
   if (state === 'none') {
-    return `Skipped ${name} - not a PDF`;
+    return toReport(`Skipped ${name} - not a PDF`);
   }
 
   if (state === 'plain') {
-    return `${name} is not encrypted`;
+    return toReport(`${name} is not encrypted`);
   }
 
   const decryptedName = toSuffixedName(pdfPath, DECRYPTED_SUFFIX);
   const destination = await findFreePath(dirname(pdfPath), decryptedName);
-  const end = await decryptWithPrompt(pdfPath, destination, null);
-  if (end === 'cancelled') {
-    return null;
+  const end = await writeWithPasswords(name, knownPasswords, (password) =>
+    writeDecryptedPdf(pdfPath, destination, password),
+  );
+  if (end.kind === 'cancelled') {
+    return toReport(null);
   }
 
-  if (end === 'failed') {
+  if (end.kind === 'failed') {
     await rm(destination, { force: true });
-    return `Couldn't decrypt ${name}`;
+    return toReport(`Couldn't decrypt ${name}`);
   }
 
   await revealInFinder(destination);
-  return `Decrypted ${name} → ${basename(destination)}`;
+  return { line: `Decrypted ${name} → ${basename(destination)}`, password: end.password };
 }

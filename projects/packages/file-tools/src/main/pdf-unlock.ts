@@ -2,6 +2,7 @@ import { FastAlfred } from 'fast-alfred';
 import { toFailureMessage } from '../common/failure-message.util';
 import { notify } from '../common/notify.util';
 import { toSelectedPaths } from '../common/selected-paths.util';
+import { decryptSelection } from '../services/password-retry.service';
 import { decryptPdf } from '../services/pdf-unlock.service';
 
 (async () => {
@@ -14,14 +15,7 @@ import { decryptPdf } from '../services/pdf-unlock.service';
       return;
     }
 
-    const lines: string[] = [];
-    for (const path of paths) {
-      const line = await decryptPdf(path);
-      if (line !== null) {
-        lines.push(line);
-      }
-    }
-
+    const lines = await decryptSelection(paths, decryptPdf);
     if (lines.length > 0) {
       notify(lines.join('\n'));
     }

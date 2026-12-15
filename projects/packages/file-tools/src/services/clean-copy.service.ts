@@ -6,6 +6,7 @@ import { isFile } from '../common/is-file.util';
 import { findFreePath } from '../common/output-path.util';
 import { CLEAN_FOLDER_NAME, XATTR_BIN } from '../config/constants';
 import type { CleanResult } from '../models/clean-result.model';
+import { writeCleanDocument } from './document-clean.service';
 
 const execFileAsync = promisify(execFile);
 
@@ -19,9 +20,20 @@ async function clearAttributes(path: string): Promise<void> {
   await chmod(path, mode);
 }
 
-/** macOS copies the extended attributes with the file, so they are cleared on the copy */
+/**
+ * macOS copies the extended attributes with the file, and ImageIO and PDFKit can add their own, so they are cleared last.
+ * An image or a PDF that the script could not write clean is never copied as it is: the copy would keep its metadata.
+ */
 async function writeCleanCopy(source: string, destination: string): Promise<void> {
-  await copyFile(source, destination);
+  const kind = await writeCleanDocument(source, destination);
+  if (kind === 'failed') {
+    throw new Error(`No clean copy of ${basename(source)}`);
+  }
+
+  if (kind === 'none') {
+    await copyFile(source, destination);
+  }
+
   await clearAttributes(destination);
 }
 

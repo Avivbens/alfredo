@@ -188,6 +188,32 @@
           <false></false>
         </dict>
       </array>
+      <key>26AEB982-663A-4DB8-B7E3-FA0AE63C11AD</key>
+      <array>
+        <dict>
+          <key>destinationuid</key>
+          <string>4060673E-EE9E-4973-8D41-AFA267A80F46</string>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+        </dict>
+      </array>
+      <key>4060673E-EE9E-4973-8D41-AFA267A80F46</key>
+      <array>
+        <dict>
+          <key>destinationuid</key>
+          <string>479FD7F6-73AE-4FE9-A04D-6F478714AA7D</string>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+        </dict>
+      </array>
     </dict>
     <key>createdby</key>
     <string>Aviv Ben Shahar</string>
@@ -528,6 +554,50 @@
         <key>version</key>
         <integer>2</integer>
       </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>acceptsfiles</key>
+          <true></true>
+          <key>acceptsmulti</key>
+          <integer>1</integer>
+          <key>acceptstext</key>
+          <false></false>
+          <key>acceptsurls</key>
+          <false></false>
+          <key>name</key>
+          <string>File Tools: Encrypt PDF</string>
+        </dict>
+        <key>type</key>
+        <string>alfred.workflow.trigger.universalaction</string>
+        <key>uid</key>
+        <string>26AEB982-663A-4DB8-B7E3-FA0AE63C11AD</string>
+        <key>version</key>
+        <integer>1</integer>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>concurrently</key>
+          <false></false>
+          <key>escaping</key>
+          <integer>102</integer>
+          <key>script</key>
+          <string>./esbuild/assets/run-node.sh esbuild/pdf-lock.js "$@"</string>
+          <key>scriptargtype</key>
+          <integer>1</integer>
+          <key>scriptfile</key>
+          <string></string>
+          <key>type</key>
+          <integer>11</integer>
+        </dict>
+        <key>type</key>
+        <string>alfred.workflow.action.script</string>
+        <key>uid</key>
+        <string>4060673E-EE9E-4973-8D41-AFA267A80F46</string>
+        <key>version</key>
+        <integer>2</integer>
+      </dict>
     </array>
     <key>readme</key>
     <string>#### Thank you for using File Tools! ✨
@@ -538,6 +608,7 @@ Select files or folders in Finder, open Alfred's action menu and choose a `File 
 
 - **Encrypt with Password** - packs the selection into one AES-256 zip. Type a password, or press `Generate` for a strong one.
 - **Decrypt Zip** - turns an encrypted zip into a plain `&lt;name&gt; decrypted.zip`.
+- **Encrypt PDF** - puts a password on a PDF, with AES-128, and writes `&lt;name&gt; encrypted.pdf`.
 - **Remove Quarantine** - removes the macOS download warning from files and apps you trust.
 - **Copy SHA-256** - copies the checksum of a file, to compare it with the one on a download page.
 - **Make Executable** - adds the execute permission to a script or a binary, as `chmod +x` does.
@@ -654,6 +725,20 @@ https://github.com/Avivbens/alfredo</string>
         <integer>275</integer>
         <key>ypos</key>
         <integer>855</integer>
+      </dict>
+      <key>26AEB982-663A-4DB8-B7E3-FA0AE63C11AD</key>
+      <dict>
+        <key>xpos</key>
+        <integer>75</integer>
+        <key>ypos</key>
+        <integer>985</integer>
+      </dict>
+      <key>4060673E-EE9E-4973-8D41-AFA267A80F46</key>
+      <dict>
+        <key>xpos</key>
+        <integer>275</integer>
+        <key>ypos</key>
+        <integer>985</integer>
       </dict>
     </dict>
     <key>userconfigurationconfig</key>

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { checkPdfPassword } from '../common/password.util';
 import { promptPassword, promptZipPassword } from './password-prompt.service';
 
 const { showDialog, generatePassword, copyToClipboard } = vi.hoisted(() => ({
@@ -52,7 +53,7 @@ describe('password-prompt.service', () => {
       expect(copyToClipboard).toHaveBeenCalledWith(GENERATED, { sensitive: true });
       expect(showDialog.mock.calls[1]?.[0]).toEqual({
         title: 'File Tools',
-        message: `Password copied to the clipboard:\n${GENERATED}\n\nShare it with whoever opens the zip.`,
+        message: `Password copied to the clipboard:\n${GENERATED}\n\nShare it with whoever opens the file.`,
         buttons: ['Cancel', 'Encrypt'],
         defaultButton: 'Encrypt',
       });
@@ -113,6 +114,20 @@ describe('password-prompt.service', () => {
 
       expect(choice).toEqual({ kind: 'typed', password: 'other-password' });
       expect(shownMessages()[2]).toBe("Password for 2 items → Archive.zip\nPasswords didn't match");
+    });
+
+    it('should ask again with the reason when the password breaks a limit of the target format', async () => {
+      showDialog
+        .mockResolvedValueOnce(answer('Encrypt', 'pässwörd-long'))
+        .mockResolvedValueOnce(answer('Encrypt', 'password-long'))
+        .mockResolvedValueOnce(answer('Encrypt', 'password-long'));
+
+      const choice = await promptPassword(1, 'plan encrypted.pdf', checkPdfPassword);
+
+      expect(choice).toEqual({ kind: 'typed', password: 'password-long' });
+      expect(shownMessages()[1]).toBe(
+        'Password for 1 item → plan encrypted.pdf\nA PDF password takes only English letters, digits and symbols',
+      );
     });
 
     it('should cancel from the first dialog', async () => {

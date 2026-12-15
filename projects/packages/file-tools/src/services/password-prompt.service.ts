@@ -10,7 +10,12 @@ import type { PasswordChoice } from '../models/password-choice.model';
 const ENCRYPT = 'Encrypt';
 const GENERATE = 'Generate';
 const DECRYPT = 'Decrypt';
-const WRONG_PASSWORD_LINE = 'Wrong password - try again';
+export type OpenIssue = 'wrong-password' | 'owner-needed';
+
+const OPEN_ISSUE_TEXT: Record<OpenIssue, string> = {
+  'wrong-password': 'Wrong password - try again',
+  'owner-needed': 'This password opens the file - type the owner password to decrypt it',
+};
 const CANCELLED: PasswordChoice = { kind: 'cancelled' };
 
 type FormatCheck = (password: string) => PasswordIssue | null;
@@ -91,9 +96,9 @@ export async function promptPassword(
 }
 
 /** Resolves to null on Cancel */
-export async function promptZipPassword(zipName: string, wrongPassword: boolean): Promise<string | null> {
-  const issueLine = wrongPassword ? `\n${WRONG_PASSWORD_LINE}` : '';
-  const message = `Password for ${zipName}${issueLine}`;
+export async function promptOpenPassword(fileName: string, issue: OpenIssue | null): Promise<string | null> {
+  const issueLine = issue ? `\n${OPEN_ISSUE_TEXT[issue]}` : '';
+  const message = `Password for ${fileName}${issueLine}`;
   const reply = await showDialog({
     title: DIALOG_TITLE,
     message,

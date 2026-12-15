@@ -33,6 +33,7 @@ const ACTIONS = [
   { name: 'File Tools: Show Metadata', script: 'metadata' },
   { name: 'File Tools: Remove Metadata', script: 'clean' },
   { name: 'File Tools: Encrypt PDF', script: 'pdf-lock' },
+  { name: 'File Tools: Decrypt PDF', script: 'pdf-unlock' },
 ];
 
 function findTrigger(workflow: Workflow, name: string): WorkflowObject | undefined {

@@ -33,7 +33,7 @@ describe('pdf-unlock.service', () => {
       promptOpenPassword.mockResolvedValueOnce('correct-horse');
       writeDecryptedPdf.mockResolvedValueOnce('written');
 
-      const line = await decryptPdf(PDF);
+      const { line } = await decryptPdf(PDF, []);
 
       expect(line).toBe('Decrypted plan.pdf → plan decrypted.pdf');
       expect(findFreePath).toHaveBeenCalledWith('/t', 'plan decrypted.pdf');
@@ -51,7 +51,7 @@ describe('pdf-unlock.service', () => {
         .mockResolvedValueOnce('owner-needed')
         .mockResolvedValueOnce('written');
 
-      const line = await decryptPdf(PDF);
+      const { line } = await decryptPdf(PDF, []);
 
       expect(line).toBe('Decrypted plan.pdf → plan decrypted.pdf');
       expect(promptOpenPassword.mock.calls).toEqual([
@@ -61,10 +61,20 @@ describe('pdf-unlock.service', () => {
       ]);
     });
 
+    it('should try the password of an earlier PDF before it asks, and report the one that fitted', async () => {
+      writeDecryptedPdf.mockResolvedValueOnce('wrong-password').mockResolvedValueOnce('written');
+
+      const report = await decryptPdf(PDF, ['other-pw', 'shared-pw']);
+
+      expect(report).toEqual({ line: 'Decrypted plan.pdf → plan decrypted.pdf', password: 'shared-pw' });
+      expect(writeDecryptedPdf.mock.calls.map(([, , password]) => password)).toEqual(['other-pw', 'shared-pw']);
+      expect(promptOpenPassword).not.toHaveBeenCalled();
+    });
+
     it('should stay silent and write nothing on a cancel', async () => {
       promptOpenPassword.mockResolvedValueOnce(null);
 
-      const line = await decryptPdf(PDF);
+      const { line } = await decryptPdf(PDF, []);
 
       expect(line).toBeNull();
       expect(writeDecryptedPdf).not.toHaveBeenCalled();
@@ -77,7 +87,7 @@ describe('pdf-unlock.service', () => {
     ])('should not ask for a password for a %s file', async (state, expected) => {
       readPdfState.mockResolvedValueOnce(state);
 
-      const line = await decryptPdf(PDF);
+      const { line } = await decryptPdf(PDF, []);
 
       expect(line).toBe(expected);
       expect(promptOpenPassword).not.toHaveBeenCalled();
@@ -87,7 +97,7 @@ describe('pdf-unlock.service', () => {
       promptOpenPassword.mockResolvedValueOnce('correct-horse');
       writeDecryptedPdf.mockResolvedValueOnce('failed');
 
-      const line = await decryptPdf(PDF);
+      const { line } = await decryptPdf(PDF, []);
 
       expect(line).toBe("Couldn't decrypt plan.pdf");
       expect(rm).toHaveBeenCalledWith(DESTINATION, { force: true });

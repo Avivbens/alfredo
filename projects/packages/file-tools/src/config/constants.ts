@@ -2,6 +2,7 @@ export const ARCHIVE_NAME = 'Archive.zip';
 /** The plain inner zip that the Hide file names setting wraps in the encrypted one */
 export const CONTENTS_NAME = 'Contents.zip';
 export const DECRYPTED_SUFFIX = 'decrypted';
+export const CLEAN_FOLDER_NAME = 'Clean Files';
 /** A macOS dialog grows past the screen with a long message, so the dialog shows the first lines and Copy gives all */
 export const MAX_DIALOG_LINES = 25;
 

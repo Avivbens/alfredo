@@ -1,7 +1,7 @@
 {
   "name": "file-tools",
   "version": "1.1.0",
-  "description": "File actions in Alfred's action menu: encrypt files into a password-protected zip, decrypt it back, and remove the quarantine flag 🧰",
+  "description": "File actions in Alfred's action menu: zip encryption, quarantine, checksums and more 🧰",
   "keywords": [
     "alfred",
     "workflow",
@@ -11,7 +11,9 @@
     "password",
     "aes",
     "quarantine",
-    "xattr"
+    "xattr",
+    "sha256",
+    "checksum"
   ],
   "homepage": "https://github.com/Avivbens/alfredo",
   "author": {

@@ -31,6 +31,7 @@ const ACTIONS = [
   { name: 'File Tools: Copy SHA-256', script: 'checksum' },
   { name: 'File Tools: Make Executable', script: 'executable' },
   { name: 'File Tools: Show Metadata', script: 'metadata' },
+  { name: 'File Tools: Remove Metadata', script: 'clean' },
 ];
 
 function findTrigger(workflow: Workflow, name: string): WorkflowObject | undefined {

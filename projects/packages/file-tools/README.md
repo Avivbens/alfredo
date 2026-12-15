@@ -10,35 +10,23 @@
 
 > File Tools replaces the Encrypt Files workflow. Delete Encrypt Files in Alfred after you install it.
 
-File actions in Alfred's action menu: encrypt files into a password-protected zip, decrypt it back, and remove the quarantine flag 🧰
-
-## Features 🥷
-
-- Pack any selection of files and folders into one encrypted zip
-- AES-256 encryption, opened by Mac, iPhone, Windows and Linux unzip apps
-- A strong generated password, copied without leaving it in clipboard history 🔑
-- Turn an encrypted zip back into a plain zip with its password 🔓
-- Remove the macOS quarantine flag from downloaded files and apps 🧹
+File actions in Alfred's action menu: zip encryption, quarantine, checksums and more 🧰
 
 ## Usage
 
-Select files or folders in Finder, open Alfred's action menu and choose an action.
+1. Select files or folders in Finder
+1. Open Alfred's action menu
+1. Choose a `File Tools:` action
 
-### File Tools: Encrypt with Password
+## Actions
 
-Type the password twice, and the zip appears next to the first selected item.
-Or press `Generate` for a strong password - it is copied to the clipboard without landing in clipboard history.
+- **Encrypt with Password** - packs the selection into one AES-256 zip. Type a password, or press `Generate` for a strong one.
+- **Decrypt Zip** - turns an encrypted zip into a plain `<name> decrypted.zip`.
+- **Remove Quarantine** - removes the macOS download warning from files and apps you trust.
+- **Copy SHA-256** - copies the checksum of a file, to compare it with the one on a download page.
 
-The names of the files inside the zip stay readable without the password - only their contents are encrypted.
-Turn on `Hide file names` in the workflow settings to hide them too - recipients then unzip twice.
-To open it, use any unzip app with AES support, such as Keka, The Unarchiver or 7-Zip.
+## Settings
 
-### File Tools: Decrypt Zip
-
-Type the password of the selected zip, and a plain `<name> decrypted.zip` appears next to it.
-The encrypted zip stays as it is.
-
-### File Tools: Remove Quarantine
-
-Removes the macOS quarantine flag from the selected files, apps and folders, with everything inside them.
-Use it only on downloads you trust - macOS then opens them without its warning.
+| Setting         | Default | What it does                                                             |
+| --------------- | ------- | ------------------------------------------------------------------------ |
+| Hide file names | off     | Hides the names inside an encrypted zip too. Recipients then unzip twice |

@@ -28,6 +28,7 @@ const ACTIONS = [
   { name: 'File Tools: Encrypt with Password', script: 'lock' },
   { name: 'File Tools: Decrypt Zip', script: 'unlock' },
   { name: 'File Tools: Remove Quarantine', script: 'quarantine' },
+  { name: 'File Tools: Copy SHA-256', script: 'checksum' },
 ];
 
 function findTrigger(workflow: Workflow, name: string): WorkflowObject | undefined {

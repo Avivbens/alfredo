@@ -14,6 +14,7 @@ Select files or folders in Finder, open Alfred's action menu and choose a \`File
 - **Remove Quarantine** - removes the macOS download warning from files and apps you trust.
 - **Copy SHA-256** - copies the checksum of a file, to compare it with the one on a download page.
 - **Make Executable** - adds the execute permission to a script or a binary, as \`chmod +x\` does.
+- **Show Metadata** - shows the macOS extended attributes of a file, such as the download address and the Finder tags.
 
 Turn on \`Hide file names\` in the workflow settings to hide the names inside an encrypted zip too.
 

@@ -24,6 +24,7 @@ File actions in Alfred's action menu: zip encryption, quarantine, checksums and 
 - **Decrypt Zip** - turns an encrypted zip into a plain `<name> decrypted.zip`.
 - **Remove Quarantine** - removes the macOS download warning from files and apps you trust.
 - **Copy SHA-256** - copies the checksum of a file, to compare it with the one on a download page.
+- **Make Executable** - adds the execute permission to a script or a binary, as `chmod +x` does.
 
 ## Settings
 

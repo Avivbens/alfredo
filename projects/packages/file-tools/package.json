@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@alfredo/clipboard": "workspace:*",
-    "@alfredo/dialog": "workspace:*"
+    "@alfredo/dialog": "workspace:*",
+    "@alfredo/run-applescript": "workspace:*"
   }
 }

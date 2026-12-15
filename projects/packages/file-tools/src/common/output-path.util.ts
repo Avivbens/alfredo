@@ -26,6 +26,14 @@ export function toDecryptedName(zipPath: string): string {
   return `${stem} ${DECRYPTED_SUFFIX}.zip`;
 }
 
+/** Keeps the extension, so `plan.pdf` becomes `plan encrypted.pdf` */
+export function toSuffixedName(path: string, suffix: string): string {
+  const extension = extname(path);
+  const stem = basename(path, extension);
+
+  return `${stem} ${suffix}${extension}`;
+}
+
 async function isTaken(path: string): Promise<boolean> {
   try {
     await access(path);

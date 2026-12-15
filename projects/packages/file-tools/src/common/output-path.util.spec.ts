@@ -2,7 +2,14 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { findFreePath, toArchiveName, toDecryptedName, toPartialPath, withSuffix } from './output-path.util';
+import {
+  findFreePath,
+  toArchiveName,
+  toDecryptedName,
+  toPartialPath,
+  toSuffixedName,
+  withSuffix,
+} from './output-path.util';
 
 describe('output-path.util', () => {
   describe('withSuffix', () => {
@@ -15,6 +22,18 @@ describe('output-path.util', () => {
       const suffixed = withSuffix(name, count);
 
       expect(suffixed).toBe(expected);
+    });
+  });
+
+  describe('toSuffixedName', () => {
+    it.each([
+      ['/t/plan.pdf', 'plan encrypted.pdf'],
+      ['/t/Q4.report.PDF', 'Q4.report encrypted.PDF'],
+      ['/t/scan', 'scan encrypted'],
+    ])('should put the suffix before the extension of %s', (path, expected) => {
+      const name = toSuffixedName(path, 'encrypted');
+
+      expect(name).toBe(expected);
     });
   });
 

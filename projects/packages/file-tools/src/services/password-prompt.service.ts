@@ -13,11 +13,17 @@ const DECRYPT = 'Decrypt';
 const WRONG_PASSWORD_LINE = 'Wrong password - try again';
 const CANCELLED: PasswordChoice = { kind: 'cancelled' };
 
+type FormatCheck = (password: string) => PasswordIssue | null;
+
+function acceptAnyFormat(): null {
+  return null;
+}
+
 async function askGenerated(): Promise<PasswordChoice> {
   const password = generatePassword();
   await copyToClipboard(password, { sensitive: true });
 
-  const message = `Password copied to the clipboard:\n${password}\n\nShare it with whoever opens the zip.`;
+  const message = `Password copied to the clipboard:\n${password}\n\nShare it with whoever opens the file.`;
   const reply = await showDialog({
     title: DIALOG_TITLE,
     message,
@@ -31,7 +37,7 @@ async function askGenerated(): Promise<PasswordChoice> {
   return { kind: 'generated', password };
 }
 
-async function askTyped(intro: string, issue: PasswordIssue | null): Promise<PasswordChoice> {
+async function askTyped(intro: string, issue: PasswordIssue | null, checkFormat: FormatCheck): Promise<PasswordChoice> {
   const issueLine = issue ? `\n${PASSWORD_ISSUE_TEXT[issue]}` : '';
   const message = `${intro}${issueLine}`;
   const first = await showDialog({
@@ -49,9 +55,9 @@ async function askTyped(intro: string, issue: PasswordIssue | null): Promise<Pas
     return CANCELLED;
   }
 
-  const lengthIssue = checkPassword(first.text);
-  if (lengthIssue) {
-    return askTyped(intro, lengthIssue);
+  const firstIssue = checkPassword(first.text) ?? checkFormat(first.text);
+  if (firstIssue) {
+    return askTyped(intro, firstIssue, checkFormat);
   }
 
   const second = await showDialog({
@@ -67,16 +73,21 @@ async function askTyped(intro: string, issue: PasswordIssue | null): Promise<Pas
 
   const matchIssue = checkPassword(first.text, second.text);
   if (matchIssue) {
-    return askTyped(intro, matchIssue);
+    return askTyped(intro, matchIssue, checkFormat);
   }
 
   return { kind: 'typed', password: first.text };
 }
 
-export async function promptPassword(itemCount: number, archiveName: string): Promise<PasswordChoice> {
+/** `checkFormat` adds the limits of the target format to the checks that every password gets */
+export async function promptPassword(
+  itemCount: number,
+  targetName: string,
+  checkFormat: FormatCheck = acceptAnyFormat,
+): Promise<PasswordChoice> {
   const items = toItemsLabel(itemCount);
 
-  return askTyped(`Password for ${items} → ${archiveName}`, null);
+  return askTyped(`Password for ${items} → ${targetName}`, null, checkFormat);
 }
 
 /** Resolves to null on Cancel */

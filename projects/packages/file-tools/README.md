@@ -26,7 +26,7 @@ File actions in Alfred's action menu: zip encryption, quarantine, checksums and 
 - **Copy SHA-256** - copies the checksum of a file, to compare it with the one on a download page.
 - **Make Executable** - adds the execute permission to a script or a binary, as `chmod +x` does.
 - **Show Metadata** - shows the hidden data of a file: the location and camera of a photo, the author of a PDF, and the download address.
-- **Remove Metadata** - copies the files into a `Clean Files` folder, without their macOS extended attributes.
+- **Remove Metadata** - copies the files into a `Clean Files` folder, without the location, the author and the download address.
 
 ## Settings
 

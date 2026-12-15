@@ -5,7 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeCleanCopies } from './clean-copy.service';
 
 /** Mocked because CI runs on Linux, which has no `xattr`. The copy itself is real */
-const { execFileAsync } = vi.hoisted(() => ({ execFileAsync: vi.fn() }));
+const { execFileAsync, writeCleanDocument } = vi.hoisted(() => ({
+  execFileAsync: vi.fn(),
+  writeCleanDocument: vi.fn(),
+}));
+vi.mock('./document-clean.service', () => ({ writeCleanDocument }));
 vi.mock('node:child_process', () => ({
   execFile: Object.assign(vi.fn(), { [Symbol.for('nodejs.util.promisify.custom')]: execFileAsync }),
 }));
@@ -16,6 +20,8 @@ describe('clean-copy.service', () => {
   beforeEach(async () => {
     execFileAsync.mockReset();
     execFileAsync.mockResolvedValue({ stdout: '', stderr: '' });
+    writeCleanDocument.mockReset();
+    writeCleanDocument.mockResolvedValue('none');
     dir = await mkdtemp(join(tmpdir(), 'file-tools-clean-'));
     await mkdir(join(dir, 'Trip'));
     await mkdir(join(dir, 'Work'));
@@ -46,6 +52,38 @@ describe('clean-copy.service', () => {
       const { folder } = await writeCleanCopies([source]);
 
       expect(execFileAsync.mock.calls).toEqual([['/usr/bin/xattr', ['-c', join(folder, 'photo.jpg')]]]);
+    });
+
+    it('should not copy an image or a PDF over the clean file that the script wrote', async () => {
+      const source = join(dir, 'Trip', 'photo.jpg');
+      writeCleanDocument.mockImplementation(async (_source: string, destination: string) => {
+        await writeFile(destination, 'clean pixels');
+        return 'image';
+      });
+
+      const { folder } = await writeCleanCopies([source]);
+
+      const copy = await readFile(join(folder, 'photo.jpg'), 'utf8');
+      expect(writeCleanDocument).toHaveBeenCalledWith(source, join(folder, 'photo.jpg'));
+      expect(copy).toBe('clean pixels');
+      expect(execFileAsync.mock.calls).toEqual([['/usr/bin/xattr', ['-c', join(folder, 'photo.jpg')]]]);
+    });
+
+    it('should keep no copy of an image or a PDF that the script could not write clean, not even a partial one', async () => {
+      const sources = [join(dir, 'Trip', 'photo.jpg'), join(dir, 'Trip', 'plan.pdf')];
+      writeCleanDocument.mockImplementationOnce(async (_source: string, destination: string) => {
+        await writeFile(destination, 'half an image');
+        return 'failed';
+      });
+
+      const { folder, results } = await writeCleanCopies(sources);
+
+      const copies = await readdir(folder);
+      expect(results).toEqual([
+        { kind: 'failed', path: sources[0] },
+        { kind: 'cleaned', path: sources[1] },
+      ]);
+      expect(copies).toEqual(['plan.pdf']);
     });
 
     it('should keep both files when two of them share a name', async () => {

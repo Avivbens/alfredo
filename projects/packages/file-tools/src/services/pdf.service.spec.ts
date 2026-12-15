@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { READ_PDF_STATE_SCRIPT, toEncryptPdfScript } from './pdf.script';
-import { readPdfState, writeEncryptedPdf } from './pdf.service';
+import { READ_PDF_STATE_SCRIPT, toDecryptPdfScript, toEncryptPdfScript } from './pdf.script';
+import { readPdfState, writeDecryptedPdf, writeEncryptedPdf } from './pdf.service';
 
 /** Mocked because CI runs on Linux, which has no osascript */
 const { runAppleScript } = vi.hoisted(() => ({ runAppleScript: vi.fn() }));
@@ -15,6 +15,7 @@ describe('pdf.service', () => {
     it.each([
       ['READ_PDF_STATE_SCRIPT', READ_PDF_STATE_SCRIPT],
       ['toEncryptPdfScript', toEncryptPdfScript('quote " and \\ slash')],
+      ['toDecryptPdfScript', toDecryptPdfScript('quote " and \\ slash')],
     ])('should make %s source that a JavaScript engine can parse', (_name, script) => {
       expect(() => new Function(script)).not.toThrow();
     });
@@ -69,6 +70,36 @@ describe('pdf.service', () => {
       const written = await writeEncryptedPdf('/t/plan.pdf', '/t/plan encrypted.pdf', 'correct-horse');
 
       expect(written).toBe(false);
+    });
+  });
+
+  describe('writeDecryptedPdf', () => {
+    it('should keep the password off the command line and pass on the outcome', async () => {
+      runAppleScript.mockResolvedValueOnce('owner-needed');
+
+      const outcome = await writeDecryptedPdf('/t/plan.pdf', '/t/plan decrypted.pdf', 'correct-horse');
+
+      const [script, options] = runAppleScript.mock.calls[0] ?? [];
+      expect(outcome).toBe('owner-needed');
+      expect(script).toBe(toDecryptPdfScript('correct-horse'));
+      expect(script).toContain('"correct-horse"');
+      expect(options).toEqual({ language: 'JavaScript', args: ['/t/plan.pdf', '/t/plan decrypted.pdf'] });
+    });
+
+    it('should report a failure for an answer it does not know, never a written copy', async () => {
+      runAppleScript.mockResolvedValueOnce('');
+
+      const outcome = await writeDecryptedPdf('/t/plan.pdf', '/t/plan decrypted.pdf', 'correct-horse');
+
+      expect(outcome).toBe('failed');
+    });
+
+    it('should report a failure when the script could not run', async () => {
+      runAppleScript.mockRejectedValueOnce(new Error('osascript: killed'));
+
+      const outcome = await writeDecryptedPdf('/t/plan.pdf', '/t/plan decrypted.pdf', 'correct-horse');
+
+      expect(outcome).toBe('failed');
     });
   });
 });

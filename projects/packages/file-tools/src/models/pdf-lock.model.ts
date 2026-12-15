@@ -4,6 +4,10 @@ export const pdfStateSchema = z.enum(['none', 'plain', 'encrypted']);
 
 export type PdfState = z.infer<typeof pdfStateSchema>;
 
+export const pdfDecryptOutcomeSchema = z.enum(['written', 'wrong-password', 'owner-needed', 'failed']);
+
+export type PdfDecryptOutcome = z.infer<typeof pdfDecryptOutcomeSchema>;
+
 export const pdfLockResultSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('encrypted'), path: z.string(), destination: z.string() }),
   z.object({ kind: z.literal('not-pdf'), path: z.string() }),

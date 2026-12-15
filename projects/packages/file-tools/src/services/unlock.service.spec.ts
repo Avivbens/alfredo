@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { unlockZip } from './unlock.service';
 
-const { promptZipPassword, revealInFinder, readZipState, writeDecryptedZip, findFreePath } = vi.hoisted(() => ({
-  promptZipPassword: vi.fn(),
+const { promptOpenPassword, revealInFinder, readZipState, writeDecryptedZip, findFreePath } = vi.hoisted(() => ({
+  promptOpenPassword: vi.fn(),
   revealInFinder: vi.fn(),
   readZipState: vi.fn(),
   writeDecryptedZip: vi.fn(),
   findFreePath: vi.fn(),
 }));
-vi.mock('./password-prompt.service', () => ({ promptZipPassword }));
+vi.mock('./password-prompt.service', () => ({ promptOpenPassword }));
 vi.mock('./reveal.service', () => ({ revealInFinder }));
 vi.mock('./zip-decrypt.service', () => ({ readZipState, writeDecryptedZip }));
 vi.mock('../common/output-path.util', async (importOriginal) => {
@@ -28,7 +28,7 @@ describe('unlock.service', () => {
 
   describe('unlockZip', () => {
     it('should decrypt next to the source and reveal the new zip', async () => {
-      promptZipPassword.mockResolvedValueOnce('correct-horse');
+      promptOpenPassword.mockResolvedValueOnce('correct-horse');
       writeDecryptedZip.mockResolvedValueOnce('decrypted');
 
       const line = await unlockZip(ZIP);
@@ -40,20 +40,20 @@ describe('unlock.service', () => {
     });
 
     it('should ask again after a wrong password, and say so', async () => {
-      promptZipPassword.mockResolvedValueOnce('first-try').mockResolvedValueOnce('correct-horse');
+      promptOpenPassword.mockResolvedValueOnce('first-try').mockResolvedValueOnce('correct-horse');
       writeDecryptedZip.mockResolvedValueOnce('wrong-password').mockResolvedValueOnce('decrypted');
 
       const line = await unlockZip(ZIP);
 
       expect(line).toBe('Decrypted Archive.zip → Archive decrypted.zip');
-      expect(promptZipPassword.mock.calls).toEqual([
-        ['Archive.zip', false],
-        ['Archive.zip', true],
+      expect(promptOpenPassword.mock.calls).toEqual([
+        ['Archive.zip', null],
+        ['Archive.zip', 'wrong-password'],
       ]);
     });
 
     it('should stay silent and write nothing on a cancel', async () => {
-      promptZipPassword.mockResolvedValueOnce(null);
+      promptOpenPassword.mockResolvedValueOnce(null);
 
       const line = await unlockZip(ZIP);
 
@@ -71,7 +71,7 @@ describe('unlock.service', () => {
       const line = await unlockZip(ZIP);
 
       expect(line).toBe(expected);
-      expect(promptZipPassword).not.toHaveBeenCalled();
+      expect(promptOpenPassword).not.toHaveBeenCalled();
     });
   });
 });

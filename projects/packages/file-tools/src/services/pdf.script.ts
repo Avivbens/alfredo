@@ -35,10 +35,57 @@ function writeEncryptedPdf(argv: string[], password: string): string {
   return written ? 'written' : 'failed';
 }
 
+/**
+ * A write of the unlocked document keeps its encryption, so the pages, the outline and the attributes move into a new one.
+ * Only the owner password decrypts: a user password gives the right to open the file, not to remove its protection.
+ */
+function writeDecryptedPdf(argv: string[], password: string): string {
+  ObjC.import('Foundation');
+  ObjC.import('PDFKit');
+
+  /** The value of PDFDocumentPermissionsOwner */
+  const OWNER_PERMISSIONS = 2;
+
+  const source = $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(argv[0]));
+  if (source.isNil()) {
+    return 'failed';
+  }
+
+  if (!source.unlockWithPassword(password)) {
+    return 'wrong-password';
+  }
+
+  if (Number(source.permissionsStatus) !== OWNER_PERMISSIONS) {
+    return 'owner-needed';
+  }
+
+  const plain = $.PDFDocument.alloc.init;
+  const pageCount = Number(source.pageCount);
+  for (let index = 0; index < pageCount; index++) {
+    plain.insertPageAtIndex(source.pageAtIndex(index), index);
+  }
+
+  if (!source.outlineRoot.isNil()) {
+    plain.outlineRoot = source.outlineRoot;
+  }
+
+  plain.documentAttributes = source.documentAttributes;
+
+  return plain.writeToURL($.NSURL.fileURLWithPath(argv[1])) ? 'written' : 'failed';
+}
+
 /** JXA, run by osascript with the path. It prints `none` for a file that is not a PDF, else `plain` or `encrypted` */
 export const READ_PDF_STATE_SCRIPT = toJxaScript(printPdfState);
 
 /** JXA, run by osascript with the source and the destination path. It prints `written` or `failed` */
 export function toEncryptPdfScript(password: string): string {
   return toJxaScript(writeEncryptedPdf, password);
+}
+
+/**
+ * JXA, run by osascript with the source and the destination path.
+ * It prints `written`, `wrong-password`, `owner-needed` or `failed`.
+ */
+export function toDecryptPdfScript(password: string): string {
+  return toJxaScript(writeDecryptedPdf, password);
 }

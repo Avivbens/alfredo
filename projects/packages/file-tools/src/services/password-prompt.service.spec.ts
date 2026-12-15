@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkPdfPassword } from '../common/password.util';
-import { promptPassword, promptZipPassword } from './password-prompt.service';
+import { promptOpenPassword, promptPassword } from './password-prompt.service';
 
 const { showDialog, generatePassword, copyToClipboard } = vi.hoisted(() => ({
   showDialog: vi.fn(),
@@ -149,11 +149,11 @@ describe('password-prompt.service', () => {
     });
   });
 
-  describe('promptZipPassword', () => {
+  describe('promptOpenPassword', () => {
     it('should ask once with a masked answer and name the zip', async () => {
       showDialog.mockResolvedValueOnce(answer('Decrypt', 'correct-horse'));
 
-      const password = await promptZipPassword('Archive.zip', false);
+      const password = await promptOpenPassword('Archive.zip', null);
 
       expect(password).toBe('correct-horse');
       expect(showDialog.mock.calls).toEqual([
@@ -172,15 +172,25 @@ describe('password-prompt.service', () => {
     it('should say that the last password was wrong', async () => {
       showDialog.mockResolvedValueOnce(answer('Decrypt', 'second-try'));
 
-      await promptZipPassword('Archive.zip', true);
+      await promptOpenPassword('Archive.zip', 'wrong-password');
 
       expect(shownMessages()).toEqual(['Password for Archive.zip\nWrong password - try again']);
+    });
+
+    it('should say when the password opens the file but is not the owner password', async () => {
+      showDialog.mockResolvedValueOnce(answer('Decrypt', 'owner-pw'));
+
+      await promptOpenPassword('plan.pdf', 'owner-needed');
+
+      expect(shownMessages()).toEqual([
+        'Password for plan.pdf\nThis password opens the file - type the owner password to decrypt it',
+      ]);
     });
 
     it('should report a cancel', async () => {
       showDialog.mockResolvedValueOnce(answer('Cancel'));
 
-      const password = await promptZipPassword('Archive.zip', false);
+      const password = await promptOpenPassword('Archive.zip', null);
 
       expect(password).toBeNull();
     });

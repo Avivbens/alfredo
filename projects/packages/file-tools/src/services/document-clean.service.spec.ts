@@ -10,6 +10,12 @@ describe('document-clean.service', () => {
     runAppleScript.mockReset();
   });
 
+  describe('WRITE_CLEAN_DOCUMENT_SCRIPT', () => {
+    it('should be source that a JavaScript engine can parse, because it is built from a function at load time', () => {
+      expect(() => new Function(WRITE_CLEAN_DOCUMENT_SCRIPT)).not.toThrow();
+    });
+  });
+
   describe('writeCleanDocument', () => {
     it('should hand both paths to the script as arguments, so they are never part of the script text', async () => {
       runAppleScript.mockResolvedValueOnce('image');

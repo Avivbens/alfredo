@@ -11,6 +11,10 @@ function joinArguments(argv: string[]): string {
   return join(argv);
 }
 
+function echoValue(_argv: string[], value: string): string {
+  return value;
+}
+
 function runScript(script: string, argv: string[]): unknown {
   return new Function('argv', `${script}\nreturn run(argv);`)(argv);
 }
@@ -22,5 +26,14 @@ describe('jxa-script.util', () => {
 
       expect(runScript(script, ['a', 'b'])).toBe('a+b');
     });
+
+    it.each(['correct-horse', 'quote " and \\ slash', "it's `${here}`", 'line\nbreak', 'סיסמה 🔑'])(
+      'should give the function the exact value %j, never a piece of script',
+      (value) => {
+        const script = toJxaScript(echoValue, value);
+
+        expect(runScript(script, [])).toBe(value);
+      },
+    );
   });
 });

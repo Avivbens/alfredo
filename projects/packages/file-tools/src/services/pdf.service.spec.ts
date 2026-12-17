@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ENCRYPT_PDF_SCRIPT, READ_PDF_STATE_SCRIPT } from './pdf.script';
+import { READ_PDF_STATE_SCRIPT, toEncryptPdfScript } from './pdf.script';
 import { readPdfState, writeEncryptedPdf } from './pdf.service';
 
 /** Mocked because CI runs on Linux, which has no osascript */
@@ -9,6 +9,15 @@ vi.mock('@alfredo/run-applescript', () => ({ runAppleScript }));
 describe('pdf.service', () => {
   beforeEach(() => {
     runAppleScript.mockReset();
+  });
+
+  describe('the scripts', () => {
+    it.each([
+      ['READ_PDF_STATE_SCRIPT', READ_PDF_STATE_SCRIPT],
+      ['toEncryptPdfScript', toEncryptPdfScript('quote " and \\ slash')],
+    ])('should make %s source that a JavaScript engine can parse', (_name, script) => {
+      expect(() => new Function(script)).not.toThrow();
+    });
   });
 
   describe('readPdfState', () => {
@@ -41,7 +50,8 @@ describe('pdf.service', () => {
 
       const [script, options] = runAppleScript.mock.calls[0] ?? [];
       expect(written).toBe(true);
-      expect(script).toBe(`const PASSWORD = "correct-horse";\n${ENCRYPT_PDF_SCRIPT}`);
+      expect(script).toBe(toEncryptPdfScript('correct-horse'));
+      expect(script).toContain('"correct-horse"');
       expect(options).toEqual({ language: 'JavaScript', args: ['/t/plan.pdf', '/t/plan encrypted.pdf'] });
     });
 

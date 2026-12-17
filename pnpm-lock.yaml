@@ -388,6 +388,15 @@ importers:
         specifier: workspace:*
         version: link:../../libs/updater
 
+  projects/packages/chrome-profile:
+    dependencies:
+      '@alfredo/cache':
+        specifier: workspace:*
+        version: link:../../libs/cache
+      '@alfredo/updater':
+        specifier: workspace:*
+        version: link:../../libs/updater
+
   projects/packages/country-info:
     dependencies:
       '@alfredo/updater':

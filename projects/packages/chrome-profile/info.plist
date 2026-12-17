@@ -21,6 +21,32 @@
           <false></false>
         </dict>
       </array>
+      <key>A4D2F7C1-5B83-4E6A-9C0F-3E71B8D25A96</key>
+      <array>
+        <dict>
+          <key>destinationuid</key>
+          <string>E9B5C3A7-1D64-4F28-B7E0-8A2C6F4D1B53</string>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+        </dict>
+      </array>
+      <key>E9B5C3A7-1D64-4F28-B7E0-8A2C6F4D1B53</key>
+      <array>
+        <dict>
+          <key>destinationuid</key>
+          <string>2F8A6D41-C3B7-4E59-9A12-6B4E8D0F7C35</string>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+        </dict>
+      </array>
       <key>EDC0DE73-BFF6-43E0-85CE-3FCD70685487</key>
       <array>
         <dict>
@@ -148,6 +174,50 @@
         <key>version</key>
         <integer>1</integer>
       </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>argumenttype</key>
+          <integer>2</integer>
+          <key>keyword</key>
+          <string>chromeclear</string>
+          <key>subtext</key>
+          <string>The next search reads your Chrome profiles again</string>
+          <key>text</key>
+          <string>Clear the Chrome profiles cache</string>
+          <key>withspace</key>
+          <false></false>
+        </dict>
+        <key>type</key>
+        <string>alfred.workflow.input.keyword</string>
+        <key>uid</key>
+        <string>A4D2F7C1-5B83-4E6A-9C0F-3E71B8D25A96</string>
+        <key>version</key>
+        <integer>1</integer>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>concurrently</key>
+          <false></false>
+          <key>escaping</key>
+          <integer>102</integer>
+          <key>script</key>
+          <string>./esbuild/assets/run-node.sh esbuild/clear-cache.js "$1"</string>
+          <key>scriptargtype</key>
+          <integer>1</integer>
+          <key>scriptfile</key>
+          <string></string>
+          <key>type</key>
+          <integer>11</integer>
+        </dict>
+        <key>type</key>
+        <string>alfred.workflow.action.script</string>
+        <key>uid</key>
+        <string>E9B5C3A7-1D64-4F28-B7E0-8A2C6F4D1B53</string>
+        <key>version</key>
+        <integer>2</integer>
+      </dict>
     </array>
     <key>readme</key>
     <string>#### Thank you for using Chrome Profile! ✨
@@ -165,6 +235,7 @@ This workflow has been created using Fast Alfred, a user-friendly workflow build
 1. Open Alfred and type `cp`
 2. Type part of a profile name, account name, email or organization
 3. Press Enter to open Chrome in that profile, or Command + Enter to open it in incognito
+4. Type `chromeclear` to clear the cached profiles, so the next search reads Chrome again
 
 ## Configuration
 
@@ -189,6 +260,20 @@ https://github.com/Avivbens/alfredo</string>
         <integer>335</integer>
         <key>ypos</key>
         <integer>75</integer>
+      </dict>
+      <key>A4D2F7C1-5B83-4E6A-9C0F-3E71B8D25A96</key>
+      <dict>
+        <key>xpos</key>
+        <integer>75</integer>
+        <key>ypos</key>
+        <integer>245</integer>
+      </dict>
+      <key>E9B5C3A7-1D64-4F28-B7E0-8A2C6F4D1B53</key>
+      <dict>
+        <key>xpos</key>
+        <integer>335</integer>
+        <key>ypos</key>
+        <integer>245</integer>
       </dict>
       <key>EDC0DE73-BFF6-43E0-85CE-3FCD70685487</key>
       <dict>

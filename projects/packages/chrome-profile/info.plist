@@ -4,12 +4,14 @@
   <dict>
     <key>bundleid</key>
     <string>com.alfredapp.avivbens.chrome-profile</string>
+    <key>category</key>
+    <string>Internet</string>
     <key>connections</key>
     <dict></dict>
     <key>createdby</key>
-    <string></string>
+    <string>Aviv Ben Shahar</string>
     <key>description</key>
-    <string></string>
+    <string>Open any of your Chrome profiles, found by name, account or email</string>
     <key>disabled</key>
     <false></false>
     <key>name</key>
@@ -32,7 +34,7 @@
           <key>escaping</key>
           <integer>102</integer>
           <key>keyword</key>
-          <string>chrome-profile</string>
+          <string>{var:profile_keyword}</string>
           <key>queuedelaycustom</key>
           <integer>3</integer>
           <key>queuedelayimmediatelyinitially</key>
@@ -40,19 +42,19 @@
           <key>queuedelaymode</key>
           <integer>0</integer>
           <key>queuemode</key>
-          <integer>1</integer>
+          <integer>2</integer>
           <key>runningsubtext</key>
-          <string></string>
+          <string>Reading your Chrome profiles...</string>
           <key>script</key>
-          <string>./esbuild/assets/run-node.sh esbuild/chrome-profile.js "$1"</string>
+          <string>./esbuild/assets/run-node.sh esbuild/search-profiles.js "$1"</string>
           <key>scriptargtype</key>
           <integer>1</integer>
           <key>scriptfile</key>
           <string></string>
           <key>subtext</key>
-          <string></string>
+          <string>Search by profile name, account name, email or organization</string>
           <key>title</key>
-          <string>Chrome Profile</string>
+          <string>Open a Chrome profile</string>
           <key>type</key>
           <integer>11</integer>
           <key>withspace</key>
@@ -67,7 +69,29 @@
       </dict>
     </array>
     <key>readme</key>
-    <string></string>
+    <string>#### Thank you for using Chrome Profile! ✨
+
+This workflow has been created using Fast Alfred, a user-friendly workflow builder that simplifies the process of creating Alfred workflows.
+
+## Features
+
+- Finds every Chrome profile by itself - no list to keep up to date
+- Fuzzy search by profile name, Google account name, email or organization
+- Shows each profile with its Google picture, most recently used first
+
+## Usage
+
+1. Open Alfred and type `cp`
+2. Type part of a profile name, account name, email or organization
+
+## Configuration
+
+- **Keyword**: the keyword that lists your profiles (default: `cp`)
+- **Number of results**: the most profiles to show (default: 10)
+- **Fuzzy search accuracy**: 0-10, a higher number matches more loosely (default: 4)
+
+To view the workflow codebase, click here:
+https://github.com/Avivbens/alfredo</string>
     <key>uidata</key>
     <dict>
       <key>EDC0DE73-BFF6-43E0-85CE-3FCD70685487</key>
@@ -79,10 +103,101 @@
       </dict>
     </dict>
     <key>userconfigurationconfig</key>
-    <array></array>
+    <array>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>default</key>
+          <string>cp</string>
+          <key>placeholder</key>
+          <string></string>
+          <key>required</key>
+          <true></true>
+          <key>trim</key>
+          <true></true>
+        </dict>
+        <key>description</key>
+        <string>The keyword that lists your Chrome profiles</string>
+        <key>label</key>
+        <string>Keyword</string>
+        <key>type</key>
+        <string>textfield</string>
+        <key>variable</key>
+        <string>profile_keyword</string>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>defaultvalue</key>
+          <integer>10</integer>
+          <key>markercount</key>
+          <integer>20</integer>
+          <key>maxvalue</key>
+          <integer>50</integer>
+          <key>minvalue</key>
+          <integer>1</integer>
+          <key>onlystoponmarkers</key>
+          <true></true>
+          <key>showmarkers</key>
+          <true></true>
+        </dict>
+        <key>description</key>
+        <string>The most profiles to show</string>
+        <key>label</key>
+        <string>Number of results</string>
+        <key>type</key>
+        <string>slider</string>
+        <key>variable</key>
+        <string>slice_amount</string>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>defaultvalue</key>
+          <integer>4</integer>
+          <key>markercount</key>
+          <integer>10</integer>
+          <key>maxvalue</key>
+          <integer>10</integer>
+          <key>minvalue</key>
+          <integer>0</integer>
+          <key>onlystoponmarkers</key>
+          <true></true>
+          <key>showmarkers</key>
+          <true></true>
+        </dict>
+        <key>description</key>
+        <string>A number between 0-10. A higher number matches more loosely.</string>
+        <key>label</key>
+        <string>Fuzzy search accuracy</string>
+        <key>type</key>
+        <string>slider</string>
+        <key>variable</key>
+        <string>fuzzy_threshold</string>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>default</key>
+          <true></true>
+          <key>required</key>
+          <false></false>
+          <key>text</key>
+          <string>Check for workflow updates ✨</string>
+        </dict>
+        <key>description</key>
+        <string>Uncheck this checkbox if you'd like to ignore updates</string>
+        <key>label</key>
+        <string></string>
+        <key>type</key>
+        <string>checkbox</string>
+        <key>variable</key>
+        <string>__fastalfred_managed__checkupdates</string>
+      </dict>
+    </array>
     <key>version</key>
     <string>1.0.0</string>
     <key>webaddress</key>
-    <string></string>
+    <string>https://github.com/Avivbens/alfredo</string>
   </dict>
 </plist>

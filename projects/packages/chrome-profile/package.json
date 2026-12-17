@@ -1,11 +1,13 @@
 {
   "name": "chrome-profile",
   "version": "1.0.0",
-  "description": "TODO",
+  "description": "Open any of your Chrome profiles, found by name, account or email",
   "keywords": [
     "alfred",
     "workflow",
-    "TODO"
+    "chrome",
+    "profile",
+    "browser"
   ],
   "homepage": "https://github.com/Avivbens/alfredo",
   "author": {

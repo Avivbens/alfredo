@@ -9,7 +9,10 @@ describe('profile-item.service', () => {
         uid: 'Profile 4',
         title: 'Work',
         subtitle: 'dana@acme.io · Profile 4',
-        arg: 'Profile 4',
+        arg: '{"directory":"Profile 4","incognito":false}',
+        mods: {
+          cmd: { subtitle: 'Open Work in incognito', arg: '{"directory":"Profile 4","incognito":true}' },
+        },
         icon: { path: '/Chrome/Profile 4/Google Profile Picture.png' },
       });
     });
@@ -19,7 +22,10 @@ describe('profile-item.service', () => {
         uid: 'Profile 3',
         title: 'Freelance',
         subtitle: 'Profile 3',
-        arg: 'Profile 3',
+        arg: '{"directory":"Profile 3","incognito":false}',
+        mods: {
+          cmd: { subtitle: 'Open Freelance in incognito', arg: '{"directory":"Profile 3","incognito":true}' },
+        },
       });
     });
   });

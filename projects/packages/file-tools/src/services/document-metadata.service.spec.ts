@@ -10,6 +10,12 @@ describe('document-metadata.service', () => {
     runAppleScript.mockReset();
   });
 
+  describe('READ_DOCUMENT_METADATA_SCRIPT', () => {
+    it('should be source that a JavaScript engine can parse, because it is built from a function at load time', () => {
+      expect(() => new Function(READ_DOCUMENT_METADATA_SCRIPT)).not.toThrow();
+    });
+  });
+
   describe('readDocumentMetadata', () => {
     it('should hand the path to the script as an argument, so it is never part of the script text', async () => {
       runAppleScript.mockResolvedValueOnce('{"kind":"none"}');

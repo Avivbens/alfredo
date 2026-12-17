@@ -21,6 +21,7 @@ Open any of your Chrome profiles with [Alfred](https://www.alfredapp.com/). The 
 1. Open Alfred and type `cp`
 1. Type part of a profile name, account name, email or organization
 1. Press ↩ to open Chrome in that profile, or `⌘↩` to open it in incognito
+1. Type `chromeclear` to clear the cached profiles, so the next search reads Chrome again
 
 ## Settings
 

@@ -50,24 +50,98 @@
       <key>EDC0DE73-BFF6-43E0-85CE-3FCD70685487</key>
       <array>
         <dict>
-          <key>destinationuid</key>
-          <string>7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</string>
           <key>modifiers</key>
           <integer>0</integer>
           <key>modifiersubtext</key>
           <string></string>
           <key>vitoclose</key>
           <false></false>
+          <key>destinationuid</key>
+          <string>__fast-alfred_managed__v2_conditional_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</string>
         </dict>
         <dict>
-          <key>destinationuid</key>
-          <string>7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</string>
           <key>modifiers</key>
           <integer>1048576</integer>
           <key>modifiersubtext</key>
           <string>Open in incognito</string>
           <key>vitoclose</key>
           <false></false>
+          <key>destinationuid</key>
+          <string>__fast-alfred_managed__v2_conditional_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14_mod_1048576</string>
+        </dict>
+      </array>
+      <key>__fast-alfred_managed__v2_conditional_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</key>
+      <array>
+        <dict>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+          <key>destinationuid</key>
+          <string>7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</string>
+        </dict>
+        <dict>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+          <key>sourceoutputuid</key>
+          <string>__fast-alfred_managed__v2_condition_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</string>
+          <key>destinationuid</key>
+          <string>__fast-alfred_managed__v2_updater_workflow-update</string>
+        </dict>
+        <dict>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+          <key>sourceoutputuid</key>
+          <string>__fast-alfred_managed__v2_condition_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</string>
+          <key>destinationuid</key>
+          <string>__fast-alfred_managed__v2_updater_snooze</string>
+        </dict>
+      </array>
+      <key>__fast-alfred_managed__v2_conditional_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14_mod_1048576</key>
+      <array>
+        <dict>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+          <key>destinationuid</key>
+          <string>7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</string>
+        </dict>
+        <dict>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+          <key>sourceoutputuid</key>
+          <string>__fast-alfred_managed__v2_condition_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14_mod_1048576</string>
+          <key>destinationuid</key>
+          <string>__fast-alfred_managed__v2_updater_workflow-update</string>
+        </dict>
+        <dict>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+          <key>sourceoutputuid</key>
+          <string>__fast-alfred_managed__v2_condition_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14_mod_1048576</string>
+          <key>destinationuid</key>
+          <string>__fast-alfred_managed__v2_updater_snooze</string>
         </dict>
       </array>
     </dict>
@@ -218,6 +292,116 @@
         <key>version</key>
         <integer>2</integer>
       </dict>
+      <dict>
+        <key>type</key>
+        <string>alfred.workflow.action.script</string>
+        <key>uid</key>
+        <string>__fast-alfred_managed__v2_updater_workflow-update</string>
+        <key>version</key>
+        <integer>2</integer>
+        <key>config</key>
+        <dict>
+          <key>concurrently</key>
+          <false></false>
+          <key>escaping</key>
+          <integer>102</integer>
+          <key>script</key>
+          <string>./esbuild/assets/run-node.sh esbuild/assets/workflow-update.js "$1"</string>
+          <key>scriptargtype</key>
+          <integer>1</integer>
+          <key>scriptfile</key>
+          <string></string>
+          <key>type</key>
+          <integer>11</integer>
+        </dict>
+      </dict>
+      <dict>
+        <key>type</key>
+        <string>alfred.workflow.action.script</string>
+        <key>uid</key>
+        <string>__fast-alfred_managed__v2_updater_snooze</string>
+        <key>version</key>
+        <integer>2</integer>
+        <key>config</key>
+        <dict>
+          <key>concurrently</key>
+          <false></false>
+          <key>escaping</key>
+          <integer>102</integer>
+          <key>script</key>
+          <string>./esbuild/assets/run-node.sh esbuild/assets/snooze.js "$1"</string>
+          <key>scriptargtype</key>
+          <integer>1</integer>
+          <key>scriptfile</key>
+          <string></string>
+          <key>type</key>
+          <integer>11</integer>
+        </dict>
+      </dict>
+      <dict>
+        <key>type</key>
+        <string>alfred.workflow.utility.conditional</string>
+        <key>uid</key>
+        <string>__fast-alfred_managed__v2_conditional_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</string>
+        <key>version</key>
+        <integer>1</integer>
+        <key>config</key>
+        <dict>
+          <key>conditions</key>
+          <array>
+            <dict>
+              <key>inputstring</key>
+              <string>{query}</string>
+              <key>matchcasesensitive</key>
+              <false></false>
+              <key>matchmode</key>
+              <integer>4</integer>
+              <key>matchstring</key>
+              <string>__fast-alfred_managed__</string>
+              <key>outputlabel</key>
+              <string>Managed versions updates</string>
+              <key>uid</key>
+              <string>__fast-alfred_managed__v2_condition_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</string>
+            </dict>
+          </array>
+          <key>elselabel</key>
+          <string>Default Behavior</string>
+          <key>hideelse</key>
+          <false></false>
+        </dict>
+      </dict>
+      <dict>
+        <key>type</key>
+        <string>alfred.workflow.utility.conditional</string>
+        <key>uid</key>
+        <string>__fast-alfred_managed__v2_conditional_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14_mod_1048576</string>
+        <key>version</key>
+        <integer>1</integer>
+        <key>config</key>
+        <dict>
+          <key>conditions</key>
+          <array>
+            <dict>
+              <key>inputstring</key>
+              <string>{query}</string>
+              <key>matchcasesensitive</key>
+              <false></false>
+              <key>matchmode</key>
+              <integer>4</integer>
+              <key>matchstring</key>
+              <string>__fast-alfred_managed__</string>
+              <key>outputlabel</key>
+              <string>Managed versions updates</string>
+              <key>uid</key>
+              <string>__fast-alfred_managed__v2_condition_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14_mod_1048576</string>
+            </dict>
+          </array>
+          <key>elselabel</key>
+          <string>Default Behavior</string>
+          <key>hideelse</key>
+          <false></false>
+        </dict>
+      </dict>
     </array>
     <key>readme</key>
     <string>#### Thank you for using Chrome Profile! ✨
@@ -281,6 +465,42 @@ https://github.com/Avivbens/alfredo</string>
         <integer>75</integer>
         <key>ypos</key>
         <integer>75</integer>
+      </dict>
+      <key>__fast-alfred_managed__v2_updater_workflow-update</key>
+      <dict>
+        <key>xpos</key>
+        <integer>1940</integer>
+        <key>ypos</key>
+        <integer>0</integer>
+        <key>note</key>
+        <string>Workflow Update Helper</string>
+      </dict>
+      <key>__fast-alfred_managed__v2_updater_snooze</key>
+      <dict>
+        <key>xpos</key>
+        <integer>1940</integer>
+        <key>ypos</key>
+        <integer>220</integer>
+        <key>note</key>
+        <string>Snooze Updates Helper</string>
+      </dict>
+      <key>__fast-alfred_managed__v2_conditional_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</key>
+      <dict>
+        <key>xpos</key>
+        <integer>295</integer>
+        <key>ypos</key>
+        <integer>75</integer>
+        <key>note</key>
+        <string>Conditional Updates Helper</string>
+      </dict>
+      <key>__fast-alfred_managed__v2_conditional_from_EDC0DE73-BFF6-43E0-85CE-3FCD70685487_to_7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14_mod_1048576</key>
+      <dict>
+        <key>xpos</key>
+        <integer>295</integer>
+        <key>ypos</key>
+        <integer>295</integer>
+        <key>note</key>
+        <string>Conditional Updates Helper</string>
       </dict>
     </dict>
     <key>userconfigurationconfig</key>

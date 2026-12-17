@@ -1,3 +1,13 @@
+## 1.1.1 (2026-12-17)
+
+### 🩹 Fixes
+
+- **chrome-profile:** search right after the `cp` keyword, without a space ([ecb81d9](https://github.com/Avivbens/alfredo/commit/ecb81d9))
+
+### ❤️ Thank You
+
+- Aviv Ben Shahar
+
 ## 1.1.0 (2026-12-17)
 
 ### 🚀 Features

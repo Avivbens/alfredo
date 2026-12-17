@@ -7,7 +7,44 @@
     <key>category</key>
     <string>Internet</string>
     <key>connections</key>
-    <dict></dict>
+    <dict>
+      <key>7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</key>
+      <array>
+        <dict>
+          <key>destinationuid</key>
+          <string>2F8A6D41-C3B7-4E59-9A12-6B4E8D0F7C35</string>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+        </dict>
+      </array>
+      <key>EDC0DE73-BFF6-43E0-85CE-3FCD70685487</key>
+      <array>
+        <dict>
+          <key>destinationuid</key>
+          <string>7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</string>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+        </dict>
+        <dict>
+          <key>destinationuid</key>
+          <string>7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</string>
+          <key>modifiers</key>
+          <integer>1048576</integer>
+          <key>modifiersubtext</key>
+          <string>Open in incognito</string>
+          <key>vitoclose</key>
+          <false></false>
+        </dict>
+      </array>
+    </dict>
     <key>createdby</key>
     <string>Aviv Ben Shahar</string>
     <key>description</key>
@@ -67,6 +104,50 @@
         <key>version</key>
         <integer>3</integer>
       </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>concurrently</key>
+          <false></false>
+          <key>escaping</key>
+          <integer>102</integer>
+          <key>script</key>
+          <string>./esbuild/assets/run-node.sh esbuild/open-profile.js "$1"</string>
+          <key>scriptargtype</key>
+          <integer>1</integer>
+          <key>scriptfile</key>
+          <string></string>
+          <key>type</key>
+          <integer>11</integer>
+        </dict>
+        <key>type</key>
+        <string>alfred.workflow.action.script</string>
+        <key>uid</key>
+        <string>7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</string>
+        <key>version</key>
+        <integer>2</integer>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>lastpathcomponent</key>
+          <false></false>
+          <key>onlyshowifquerypopulated</key>
+          <true></true>
+          <key>removeextension</key>
+          <false></false>
+          <key>text</key>
+          <string>{query}</string>
+          <key>title</key>
+          <string>Chrome Profile</string>
+        </dict>
+        <key>type</key>
+        <string>alfred.workflow.output.notification</string>
+        <key>uid</key>
+        <string>2F8A6D41-C3B7-4E59-9A12-6B4E8D0F7C35</string>
+        <key>version</key>
+        <integer>1</integer>
+      </dict>
     </array>
     <key>readme</key>
     <string>#### Thank you for using Chrome Profile! ✨
@@ -83,6 +164,7 @@ This workflow has been created using Fast Alfred, a user-friendly workflow build
 
 1. Open Alfred and type `cp`
 2. Type part of a profile name, account name, email or organization
+3. Press Enter to open Chrome in that profile, or Command + Enter to open it in incognito
 
 ## Configuration
 
@@ -94,6 +176,20 @@ To view the workflow codebase, click here:
 https://github.com/Avivbens/alfredo</string>
     <key>uidata</key>
     <dict>
+      <key>2F8A6D41-C3B7-4E59-9A12-6B4E8D0F7C35</key>
+      <dict>
+        <key>xpos</key>
+        <integer>595</integer>
+        <key>ypos</key>
+        <integer>75</integer>
+      </dict>
+      <key>7C1E3B52-9A4D-4F6B-8E21-5D0C9A7B3F14</key>
+      <dict>
+        <key>xpos</key>
+        <integer>335</integer>
+        <key>ypos</key>
+        <integer>75</integer>
+      </dict>
       <key>EDC0DE73-BFF6-43E0-85CE-3FCD70685487</key>
       <dict>
         <key>xpos</key>

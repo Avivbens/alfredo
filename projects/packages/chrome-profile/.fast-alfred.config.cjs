@@ -17,6 +17,7 @@ This workflow has been created using Fast Alfred, a user-friendly workflow build
 
 1. Open Alfred and type \`cp\`
 2. Type part of a profile name, account name, email or organization
+3. Press Enter to open Chrome in that profile, or Command + Enter to open it in incognito
 
 ## Configuration
 

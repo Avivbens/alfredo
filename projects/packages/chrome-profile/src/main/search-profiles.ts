@@ -12,7 +12,9 @@ import { findProfiles } from '../services/profile-loader.service';
   const settings = alfredClient.env.parse(settingsSchema);
 
   try {
-    const { profiles, issues } = await findProfiles(alfredClient.cache, alfredClient.input, settings);
+    /** Without a space after the keyword, `cp work` reaches the script as ` work`. */
+    const term = alfredClient.input.trim();
+    const { profiles, issues } = await findProfiles(alfredClient.cache, term, settings);
     const profileItems = profiles.map(toProfileItem);
     const issueItems = issues.map((issue) => toIssueItem(issue, alfredClient.icons));
 

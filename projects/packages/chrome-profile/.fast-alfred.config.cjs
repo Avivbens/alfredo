@@ -9,11 +9,20 @@ This workflow has been created using Fast Alfred, a user-friendly workflow build
 
 ## Features
 
-// TODO
+- Finds every Chrome profile by itself - no list to keep up to date
+- Fuzzy search by profile name, Google account name, email or organization
+- Shows each profile with its Google picture, most recently used first
 
 ## Usage
 
-// TODO
+1. Open Alfred and type \`cp\`
+2. Type part of a profile name, account name, email or organization
+
+## Configuration
+
+- **Keyword**: the keyword that lists your profiles (default: \`cp\`)
+- **Number of results**: the most profiles to show (default: 10)
+- **Fuzzy search accuracy**: 0-10, a higher number matches more loosely (default: 4)
 
 To view the workflow codebase, click here:
 ${homepage}
@@ -34,6 +43,7 @@ module.exports = {
   },
   workflowMetadata: {
     name: 'Chrome Profile',
+    category: 'Internet',
     createdby: author.name,
     webaddress: homepage,
     description,

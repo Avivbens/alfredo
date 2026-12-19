@@ -1,7 +1,7 @@
 {
   "name": "quick-triggers",
   "version": "1.0.0",
-  "description": "Run a macOS action with one key, starting with Show Desktop",
+  "description": "Show the desktop with one key",
   "keywords": [
     "alfred",
     "workflow",

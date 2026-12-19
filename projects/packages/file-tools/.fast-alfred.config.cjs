@@ -13,6 +13,7 @@ Select files or folders in Finder, open Alfred's action menu and choose a \`File
 - **Decrypt Zip** - turns an encrypted zip into a plain \`<name> decrypted.zip\`.
 - **Encrypt PDF** - puts a password on a PDF, with AES-128, and writes \`<name> encrypted.pdf\`.
 - **Decrypt PDF** - turns a password PDF into a plain \`<name> decrypted.pdf\`.
+- **Change Password** - writes a copy of a zip or a PDF with a new password, as \`<name> new password.zip\` or \`.pdf\`. The original keeps the old password.
 - **Remove Quarantine** - removes the macOS download warning from files and apps you trust.
 - **Copy SHA-256** - copies the checksum of a file, to compare it with the one on a download page.
 - **Make Executable** - adds the execute permission to a script or a binary, as \`chmod +x\` does.

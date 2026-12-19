@@ -11,12 +11,12 @@ import type { ZipSource } from '../models/zip-source.model';
 /** Strength 3 is AES-256; zip.js never falls back to ZipCrypto while `zipCrypto` stays unset */
 const AES_256 = 3;
 
-type EntryEncryption = Pick<ZipWriterAddDataOptions, 'password' | 'encryptionStrength'>;
+export type EntryEncryption = Pick<ZipWriterAddDataOptions, 'password' | 'encryptionStrength'>;
 type WriteOptions = { hideNames?: boolean };
 
 configure({ useWebWorkers: false });
 
-function toEncryption(password: string): EntryEncryption {
+export function toEncryption(password: string): EntryEncryption {
   return { password, encryptionStrength: AES_256 };
 }
 

@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@alfredo/cache": "workspace:*",
+    "@alfredo/chrome-profiles": "workspace:*",
     "@alfredo/updater": "workspace:*"
   }
 }

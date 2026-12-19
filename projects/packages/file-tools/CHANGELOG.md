@@ -1,3 +1,17 @@
+## 1.3.0 (2026-12-19)
+
+### 🚀 Features
+
+- **file-tools:** add the `Change Password` action ([fc81002](https://github.com/Avivbens/alfredo/commit/fc81002))
+
+### 🩹 Fixes
+
+- **file-tools:** name the zip encrypt action `Encrypt Zip` ([7e7e143](https://github.com/Avivbens/alfredo/commit/7e7e143))
+
+### ❤️ Thank You
+
+- Aviv Ben Shahar
+
 ## 1.2.0 (2026-12-17)
 
 ### 🚀 Features

@@ -270,7 +270,7 @@
     <key>createdby</key>
     <string>Aviv Ben Shahar</string>
     <key>description</key>
-    <string>File actions in Alfred's action menu: zip encryption, quarantine, checksums and more 🧰</string>
+    <string>File actions in Alfred's action menu: zip encryption, quarantine, checksums and more</string>
     <key>disabled</key>
     <false></false>
     <key>name</key>
@@ -934,7 +934,7 @@ https://github.com/Avivbens/alfredo</string>
       </dict>
     </array>
     <key>version</key>
-    <string>1.2.0</string>
+    <string>1.3.0</string>
     <key>webaddress</key>
     <string>https://github.com/Avivbens/alfredo</string>
   </dict>

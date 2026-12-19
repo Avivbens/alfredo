@@ -12,9 +12,16 @@ export function rememberReturnTarget(cache: ReturnTargetCache, appId: string): v
   cache.setWithTTL(RETURN_TARGET_KEY, target, { maxAge: RETURN_TARGET_TTL_MS });
 }
 
-/** Reading the target also clears it, so one full-screen press serves one return at most */
+/**
+ * Reading the target also clears it, so one full-screen press serves one return at most.
+ * Each cache write syncs the file to disk, so an empty cache stays unwritten.
+ */
 export function takeReturnTarget(cache: ReturnTargetCache): ReturnTarget | null {
   const stored = cache.get<unknown>(RETURN_TARGET_KEY);
+  if (stored === null || stored === undefined) {
+    return null;
+  }
+
   cache.delete(RETURN_TARGET_KEY);
 
   const parsed = returnTargetSchema.safeParse(stored);

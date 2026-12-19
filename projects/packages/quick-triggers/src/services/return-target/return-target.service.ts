@@ -1,7 +1,7 @@
 import type { FastAlfred } from 'fast-alfred';
-import { RETURN_TARGET_KEY, RETURN_TARGET_TTL_MS } from '../config/constants';
-import { returnTargetSchema } from '../models/return-target.schema';
-import type { ReturnTarget } from '../models/return-target.schema';
+import { RETURN_TARGET_KEY, RETURN_TARGET_TTL_MS } from '../../config/constants';
+import { returnTargetSchema } from '../../models/return-target.schema';
+import type { ReturnTarget } from '../../models/return-target.schema';
 
 export type ReturnTargetCache = Pick<FastAlfred['cache'], 'get' | 'setWithTTL' | 'delete'>;
 

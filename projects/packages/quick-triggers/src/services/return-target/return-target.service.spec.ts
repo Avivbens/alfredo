@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RETURN_TARGET_KEY, RETURN_TARGET_TTL_MS } from '../config/constants';
+import { RETURN_TARGET_KEY, RETURN_TARGET_TTL_MS } from '../../config/constants';
 import { toMapCache } from './cache.mock';
 import { rememberReturnTarget, takeReturnTarget } from './return-target.service';
 

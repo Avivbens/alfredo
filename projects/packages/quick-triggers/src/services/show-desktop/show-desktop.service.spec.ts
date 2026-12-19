@@ -1,21 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DockNotification } from '../common/dock-notification.enum';
-import { RETURN_TARGET_KEY } from '../config/constants';
-import type { ReturnTarget } from '../models/return-target.schema';
-import type { ScreenState } from '../models/screen-state.schema';
-import type { ShowDesktopStep } from '../models/show-desktop-step.model';
-import { activateIfRunning } from './app.service';
-import { toMapCache } from './cache.mock';
-import { sendDockNotification } from './dock/dock.service';
-import { readScreenState } from './screen.service';
+import { DockNotification } from '../../common/dock-notification.enum';
+import { RETURN_TARGET_KEY } from '../../config/constants';
+import type { ReturnTarget } from '../../models/return-target.schema';
+import type { ScreenState } from '../../models/screen-state.schema';
+import type { ShowDesktopStep } from '../../models/show-desktop-step.model';
+import { activateIfRunning } from '../app/app.service';
+import { sendDockNotification } from '../dock/dock.service';
+import { toMapCache } from '../return-target/cache.mock';
+import { readScreenState } from '../screen/screen.service';
+import { leaveFullScreenSpace } from '../space/space.service';
 import { showDesktop } from './show-desktop.service';
-import { leaveFullScreenSpace } from './space.service';
 
-vi.mock('./app.service', () => ({ activateIfRunning: vi.fn() }));
-vi.mock('./dock/dock.service', () => ({ sendDockNotification: vi.fn() }));
-vi.mock('./space.service', () => ({ leaveFullScreenSpace: vi.fn() }));
-vi.mock('./screen.service', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./screen.service')>()),
+vi.mock('../app/app.service', () => ({ activateIfRunning: vi.fn() }));
+vi.mock('../dock/dock.service', () => ({ sendDockNotification: vi.fn() }));
+vi.mock('../space/space.service', () => ({ leaveFullScreenSpace: vi.fn() }));
+vi.mock('../screen/screen.service', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../screen/screen.service')>()),
   readScreenState: vi.fn(),
 }));
 

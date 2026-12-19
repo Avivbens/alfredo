@@ -1,7 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
-import { FINDER_BUNDLE_ID, SPACE_POLL_ATTEMPTS, SPACE_POLL_INTERVAL_MS } from '../config/constants';
-import { activateIfRunning } from './app.service';
-import { isDesktopSpace, readScreenState } from './screen.service';
+import { FINDER_BUNDLE_ID, SPACE_POLL_ATTEMPTS, SPACE_POLL_INTERVAL_MS } from '../../config/constants';
+import { activateIfRunning } from '../app/app.service';
+import { isDesktopSpace, readScreenState } from '../screen/screen.service';
 
 /** Finder owns the desktop, which only desktop Spaces have, so bringing Finder to the front moves macOS off a full-screen Space */
 export async function leaveFullScreenSpace(): Promise<void> {

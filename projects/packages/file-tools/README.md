@@ -20,7 +20,7 @@ File actions in Alfred's action menu: zip encryption, quarantine, checksums and 
 
 ## Actions
 
-- **Encrypt with Password** - packs the selection into one AES-256 zip. Type a password, or press `Generate` for a strong one.
+- **Encrypt Zip** - packs the selection into one AES-256 zip. Type a password, or press `Generate` for a strong one.
 - **Decrypt Zip** - turns an encrypted zip into a plain `<name> decrypted.zip`.
 - **Encrypt PDF** - puts a password on a PDF, with AES-128, and writes `<name> encrypted.pdf`.
 - **Decrypt PDF** - turns a password PDF into a plain `<name> decrypted.pdf`.

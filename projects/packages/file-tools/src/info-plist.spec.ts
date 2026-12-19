@@ -25,7 +25,7 @@ function targetsOf(workflow: Workflow, source: WorkflowObject | undefined): Work
 }
 
 const ACTIONS = [
-  { name: 'File Tools: Encrypt with Password', script: 'lock' },
+  { name: 'File Tools: Encrypt Zip', script: 'lock' },
   { name: 'File Tools: Decrypt Zip', script: 'unlock' },
   { name: 'File Tools: Remove Quarantine', script: 'quarantine' },
   { name: 'File Tools: Copy SHA-256', script: 'checksum' },

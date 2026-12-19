@@ -1,5 +1,5 @@
-import { toJxaScript } from '../common/jxa-script.util';
-import type { JxaValue } from '../models/jxa.model';
+import { toJxaScript } from '../../common/jxa-script.util';
+import type { JxaValue } from '../../models/jxa.model';
 
 declare const $: JxaValue;
 declare const ObjC: JxaValue;

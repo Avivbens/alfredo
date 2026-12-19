@@ -336,6 +336,8 @@ importers:
 
   projects/libs/cache: {}
 
+  projects/libs/chrome-profiles: {}
+
   projects/libs/clipboard:
     dependencies:
       '@alfredo/run-applescript':
@@ -393,6 +395,9 @@ importers:
       '@alfredo/cache':
         specifier: workspace:*
         version: link:../../libs/cache
+      '@alfredo/chrome-profiles':
+        specifier: workspace:*
+        version: link:../../libs/chrome-profiles
       '@alfredo/updater':
         specifier: workspace:*
         version: link:../../libs/updater

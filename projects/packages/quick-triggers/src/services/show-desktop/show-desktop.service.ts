@@ -1,59 +1,45 @@
+import { millisecondsInSecond } from 'date-fns/constants';
+import { runAppleScript } from '@alfredo/run-applescript';
 import { DockNotification } from '../../common/dock-notification.enum';
-import { FINDER_BUNDLE_ID } from '../../config/constants';
+import {
+  DESKTOP_SPACE_TYPE,
+  FINDER_BUNDLE_ID,
+  FULL_SCREEN_SPACE_TYPE,
+  SPACE_POLL_ATTEMPTS,
+  SPACE_POLL_INTERVAL_MS,
+} from '../../config/constants';
 import type { ReturnTarget } from '../../models/return-target.schema';
-import type { ScreenState } from '../../models/screen-state.schema';
-import type { ShowDesktopStep } from '../../models/show-desktop-step.model';
-import { activateIfRunning } from '../app/app.service';
-import { sendDockNotification } from '../dock/dock.service';
+import type { ShowDesktopInput } from '../../models/show-desktop-input.model';
+import { showDesktopStepSchema } from '../../models/show-desktop-step.schema';
+import type { ShowDesktopStep } from '../../models/show-desktop-step.schema';
 import { rememberReturnTarget, takeReturnTarget } from '../return-target/return-target.service';
 import type { ReturnTargetCache } from '../return-target/return-target.service';
-import { isFullScreenSpace, readScreenState } from '../screen/screen.service';
-import { leaveFullScreenSpace } from '../space/space.service';
+import { SHOW_DESKTOP_SCRIPT } from './show-desktop.script';
 
 export async function showDesktop(cache: ReturnTargetCache): Promise<ShowDesktopStep['kind']> {
-  const state = await readScreenState();
   const returnTarget = takeReturnTarget(cache);
-  const step = chooseStep(state, returnTarget);
+  const step = await runShowDesktopScript(returnTarget);
 
-  await runStep(step, cache);
+  if (step.kind === 'leave-full-screen' && step.frontAppId !== null) {
+    rememberReturnTarget(cache, step.frontAppId);
+  }
 
   return step.kind;
 }
 
-/** A press from full screen leaves Finder in front, so any other front app means you moved on and the target no longer applies */
-function chooseStep(state: ScreenState, returnTarget: ReturnTarget | null): ShowDesktopStep {
-  const fullScreen = isFullScreenSpace(state);
-  if (fullScreen) {
-    return { kind: 'leave-full-screen', frontAppId: state.frontAppId };
-  }
+async function runShowDesktopScript(returnTarget: ReturnTarget | null): Promise<ShowDesktopStep> {
+  const input: ShowDesktopInput = {
+    returnAppId: returnTarget?.appId ?? null,
+    notification: DockNotification.SHOW_DESKTOP,
+    finderAppId: FINDER_BUNDLE_ID,
+    desktopSpaceType: DESKTOP_SPACE_TYPE,
+    fullScreenSpaceType: FULL_SCREEN_SPACE_TYPE,
+    pollAttempts: SPACE_POLL_ATTEMPTS,
+    pollIntervalSeconds: SPACE_POLL_INTERVAL_MS / millisecondsInSecond,
+  };
+  const inputJson = JSON.stringify(input);
 
-  const finderInFront = state.frontAppId === FINDER_BUNDLE_ID;
-  if (returnTarget !== null && finderInFront) {
-    return { kind: 'return-to-app', appId: returnTarget.appId };
-  }
+  const raw = await runAppleScript(SHOW_DESKTOP_SCRIPT, { language: 'JavaScript', args: [inputJson] });
 
-  return { kind: 'toggle' };
-}
-
-async function runStep(step: ShowDesktopStep, cache: ReturnTargetCache): Promise<void> {
-  switch (step.kind) {
-    case 'leave-full-screen': {
-      if (step.frontAppId !== null) {
-        rememberReturnTarget(cache, step.frontAppId);
-      }
-
-      await leaveFullScreenSpace();
-      await sendDockNotification(DockNotification.SHOW_DESKTOP);
-      return;
-    }
-    case 'return-to-app': {
-      await sendDockNotification(DockNotification.SHOW_DESKTOP);
-      await activateIfRunning(step.appId);
-      return;
-    }
-    case 'toggle': {
-      await sendDockNotification(DockNotification.SHOW_DESKTOP);
-      return;
-    }
-  }
+  return showDesktopStepSchema.parse(JSON.parse(raw));
 }

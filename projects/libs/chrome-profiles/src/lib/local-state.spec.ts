@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { LOCAL_STATE_FILE, PROFILE_PICTURE_FILE } from '../config/constants';
-import { getProfiles } from './local-state.service';
+import { LOCAL_STATE_FILE, PROFILE_PICTURE_FILE } from './constants';
+import { getProfiles } from './local-state';
 
 /** The shape of Chrome's `Local State`, with made-up names and emails. */
 const LOCAL_STATE = {
@@ -42,7 +42,7 @@ const LOCAL_STATE = {
   },
 };
 
-describe('local-state.service', () => {
+describe('local-state', () => {
   let chromeDir: string;
 
   async function writeLocalState(localState: unknown): Promise<void> {

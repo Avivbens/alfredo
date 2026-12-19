@@ -1,5 +1,5 @@
 import type { AlfredListItem } from 'fast-alfred';
-import type { ChromeProfile } from '../models/chrome-profile.model';
+import type { ChromeProfile } from '@alfredo/chrome-profiles';
 import { encodeOpenProfile } from '../models/open-profile.model';
 
 const SUBTITLE_SEPARATOR = ' · ';

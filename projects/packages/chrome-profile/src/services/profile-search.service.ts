@@ -1,6 +1,6 @@
 import Fuse from 'fuse.js';
+import type { ChromeProfile } from '@alfredo/chrome-profiles';
 import { PROFILE_SEARCH_KEYS } from '../config/search.config';
-import type { ChromeProfile } from '../models/chrome-profile.model';
 import type { Settings } from '../models/settings.model';
 
 export function searchProfiles(profiles: ChromeProfile[], term: string, settings: Settings): ChromeProfile[] {

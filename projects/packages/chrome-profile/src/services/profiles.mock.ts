@@ -1,4 +1,4 @@
-import type { ChromeProfile } from '../models/chrome-profile.model';
+import type { ChromeProfile } from '@alfredo/chrome-profiles';
 
 export const WORK: ChromeProfile = {
   directory: 'Profile 4',

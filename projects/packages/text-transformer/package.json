@@ -1,7 +1,7 @@
 {
   "name": "text-transformer",
   "version": "6.1.0",
-  "description": "Transform your text with Alfred—translate, check spelling, correct grammar, explain, extract action items, and much more!",
+  "description": "Transform your text with Alfred - translate, check spelling, correct grammar, explain, extract action items, and much more!",
   "keywords": [
     "alfred",
     "workflow",

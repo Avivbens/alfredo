@@ -1,7 +1,7 @@
 {
   "name": "file-tools",
   "version": "1.2.0",
-  "description": "File actions in Alfred's action menu: zip encryption, quarantine, checksums and more 🧰",
+  "description": "File actions in Alfred's action menu: zip encryption, quarantine, checksums and more",
   "keywords": [
     "alfred",
     "workflow",

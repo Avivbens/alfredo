@@ -17,6 +17,7 @@ export const iUIBookmarkSchema = z.object({
   url: z.string(),
   type: typeSchema,
   profile: z.string(),
+  profileName: z.string(),
 });
 
 export interface IBookmark {

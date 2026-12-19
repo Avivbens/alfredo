@@ -15,8 +15,10 @@ import { searchBookmarks } from '../services/search.service';
     const bookmarks = await loadBookmarks(alfredClient.cache, profiles);
     const filteredBookmarks = await searchBookmarks(bookmarks, alfredClient.input, sliceAmount, fuzzyThreshold);
 
-    const items: AlfredListItem[] = filteredBookmarks.map(({ name, url, profile }) => {
-      const subtitle = `[${profile}] - ${url}`;
+    const items: AlfredListItem[] = filteredBookmarks.map(({ name, url, profile, profileName }) => {
+      const subtitle = `[${profileName}] - ${url}`;
+      /** The uid keeps the profile folder, so a profile name change does not reset Alfred's learned order. */
+      const uid = `[${profile}] - ${url}`;
 
       return {
         title: name,
@@ -28,7 +30,7 @@ import { searchBookmarks } from '../services/search.service';
             arg: JSON.stringify({ url, profile, incognito: true }),
           },
         },
-        uid: subtitle,
+        uid,
       };
     });
 

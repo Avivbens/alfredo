@@ -7,7 +7,7 @@ const README = `
 
 ## Features
 
-Run a macOS action with one key. The first trigger is Show Desktop.
+Show the desktop with one key.
 
 ## Usage
 
@@ -16,10 +16,6 @@ Alfred removes hotkeys on import, so set your key once: double-click the \`Hotke
 ### Show Desktop
 
 Press your key to move all windows aside and show the desktop. Press it again to bring the windows back.
-
-## More triggers (TBD)
-
-App Exposé, Mission Control, and full screen for the front app.
 
 To view the workflow codebase, click here:
 ${homepage}

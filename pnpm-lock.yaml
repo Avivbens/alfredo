@@ -447,6 +447,12 @@ importers:
         specifier: workspace:*
         version: link:../../libs/run-applescript
 
+  projects/packages/quick-triggers:
+    dependencies:
+      '@alfredo/run-applescript':
+        specifier: workspace:*
+        version: link:../../libs/run-applescript
+
   projects/packages/search-bookmark:
     dependencies:
       '@alfredo/cache':

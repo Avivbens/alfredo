@@ -1,10 +1,8 @@
 import type { AlfredListItem } from 'fast-alfred';
 import { FastAlfred } from 'fast-alfred';
 import { registerUpdater } from '@alfredo/updater';
-import { CACHE_BOOKMARKS_KEY, CACHE_TTL } from '../common/constants';
-import { IUIBookmark } from '../models/bookmark.schema';
 import { SettingsSchema } from '../models/settings.schema';
-import { getBookmarks } from '../services/fetch-bookmarks';
+import { loadBookmarks } from '../services/fetch-bookmarks';
 import { searchBookmarks } from '../services/search.service';
 
 (async () => {
@@ -14,12 +12,7 @@ import { searchBookmarks } from '../services/search.service';
   const { profiles, sliceAmount, fuzzyThreshold } = alfredClient.env.parse(SettingsSchema);
 
   try {
-    let bookmarks: IUIBookmark[] | null = alfredClient.cache.get<IUIBookmark[]>(CACHE_BOOKMARKS_KEY);
-    if (!bookmarks) {
-      bookmarks = await getBookmarks(profiles);
-      alfredClient.cache.setWithTTL(CACHE_BOOKMARKS_KEY, bookmarks, { maxAge: CACHE_TTL });
-    }
-
+    const bookmarks = await loadBookmarks(alfredClient.cache, profiles);
     const filteredBookmarks = await searchBookmarks(bookmarks, alfredClient.input, sliceAmount, fuzzyThreshold);
 
     const items: AlfredListItem[] = filteredBookmarks.map(({ name, url, profile }) => {

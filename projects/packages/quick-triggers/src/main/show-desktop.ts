@@ -5,7 +5,8 @@ import { showDesktop } from '../services/show-desktop.service';
   const alfredClient = new FastAlfred();
 
   try {
-    await showDesktop();
+    const step = await showDesktop(alfredClient.cache);
+    alfredClient.log(`show desktop step: ${step}\n`);
   } catch (error) {
     alfredClient.error(error);
   }

@@ -1,8 +1,8 @@
 import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { CHROME_DATA_DIR, LOCAL_STATE_FILE, NO_HOSTED_DOMAIN, PROFILE_PICTURE_FILE } from '../config/constants';
-import type { ChromeProfile } from '../models/chrome-profile.model';
-import { type ProfileInfo, localStateSchema } from '../models/local-state.model';
+import type { ChromeProfile } from './chrome-profile.model';
+import { CHROME_DATA_DIR, LOCAL_STATE_FILE, NO_HOSTED_DOMAIN, PROFILE_PICTURE_FILE } from './constants';
+import { type ProfileInfo, localStateSchema } from './local-state.model';
 
 async function isReachable(path: string): Promise<boolean> {
   try {

@@ -1,11 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getProfiles } from '@alfredo/chrome-profiles';
 import { PROFILES_CACHE_KEY, PROFILES_CACHE_TTL } from '../config/constants';
 import { toMapCache } from './cache.mock';
-import { getProfiles } from './local-state.service';
 import { findProfiles } from './profile-loader.service';
 import { PROFILES, WORK } from './profiles.mock';
 
-vi.mock('./local-state.service', () => ({ getProfiles: vi.fn() }));
+vi.mock('@alfredo/chrome-profiles', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@alfredo/chrome-profiles')>();
+
+  return { ...original, getProfiles: vi.fn() };
+});
 
 const SEARCH = { limit: 10, threshold: 0.4 };
 

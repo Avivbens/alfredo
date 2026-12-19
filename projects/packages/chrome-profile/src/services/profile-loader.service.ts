@@ -1,10 +1,9 @@
 import { type Cache, loadCached } from '@alfredo/cache';
+import { type ChromeProfile, chromeProfilesSchema, getProfiles } from '@alfredo/chrome-profiles';
 import { toErrorMessage } from '../common/error.util';
 import { PROFILES_CACHE_KEY, PROFILES_CACHE_TTL } from '../config/constants';
-import { type ChromeProfile, chromeProfilesSchema } from '../models/chrome-profile.model';
 import type { ProfileIssue } from '../models/profile-issue.model';
 import type { Settings } from '../models/settings.model';
-import { getProfiles } from './local-state.service';
 import { containsTerm, searchProfiles } from './profile-search.service';
 
 interface LoadedProfiles {

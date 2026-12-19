@@ -1,3 +1,13 @@
+## 3.5.0 (2026-12-19)
+
+### 🚀 Features
+
+- **search-bookmark:** show the profile name in place of its folder ([69b346e](https://github.com/Avivbens/alfredo/commit/69b346e))
+
+### ❤️ Thank You
+
+- Aviv Ben Shahar
+
 ## 3.4.1 (2026-11-17)
 
 ### 🩹 Fixes

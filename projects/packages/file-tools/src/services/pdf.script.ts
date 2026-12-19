@@ -35,11 +35,34 @@ function writeEncryptedPdf(argv: string[], password: string): string {
   return written ? 'written' : 'failed';
 }
 
+/** The same unlock and owner checks as `writeUnlockedCopy`, with no write */
+function printPasswordCheck(argv: string[], password: string): string {
+  ObjC.import('Foundation');
+  ObjC.import('PDFKit');
+
+  const OWNER_PERMISSIONS = 2;
+
+  const source = $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(argv[0]));
+  if (source.isNil()) {
+    return 'failed';
+  }
+
+  if (!source.unlockWithPassword(password)) {
+    return 'wrong-password';
+  }
+
+  if (Number(source.permissionsStatus) !== OWNER_PERMISSIONS) {
+    return 'owner-needed';
+  }
+
+  return 'valid';
+}
+
 /**
  * A write of the unlocked document keeps its encryption, so the pages, the outline and the attributes move into a new one.
  * Only the owner password decrypts: a user password gives the right to open the file, not to remove its protection.
  */
-function writeDecryptedPdf(argv: string[], password: string): string {
+function writeUnlockedCopy(argv: string[], password: string, newPassword?: string): string {
   ObjC.import('Foundation');
   ObjC.import('PDFKit');
 
@@ -71,7 +94,13 @@ function writeDecryptedPdf(argv: string[], password: string): string {
 
   plain.documentAttributes = source.documentAttributes;
 
-  return plain.writeToURL($.NSURL.fileURLWithPath(argv[1])) ? 'written' : 'failed';
+  const destination = $.NSURL.fileURLWithPath(argv[1]);
+  if (newPassword === undefined) {
+    return plain.writeToURL(destination) ? 'written' : 'failed';
+  }
+
+  const options = { PDFDocumentUserPasswordOption: newPassword, PDFDocumentOwnerPasswordOption: newPassword };
+  return plain.writeToURLWithOptions(destination, $(options)) ? 'written' : 'failed';
 }
 
 /** JXA, run by osascript with the path. It prints `none` for a file that is not a PDF, else `plain` or `encrypted` */
@@ -87,5 +116,18 @@ export function toEncryptPdfScript(password: string): string {
  * It prints `written`, `wrong-password`, `owner-needed` or `failed`.
  */
 export function toDecryptPdfScript(password: string): string {
-  return toJxaScript(writeDecryptedPdf, password);
+  return toJxaScript(writeUnlockedCopy, password);
+}
+
+/** JXA, run by osascript with the path. It prints `valid`, `wrong-password`, `owner-needed` or `failed` */
+export function toCheckPdfPasswordScript(password: string): string {
+  return toJxaScript(printPasswordCheck, password);
+}
+
+/**
+ * JXA, run by osascript with the source and the destination path.
+ * It prints `written`, `wrong-password`, `owner-needed` or `failed`.
+ */
+export function toChangePdfPasswordScript(oldPassword: string, newPassword: string): string {
+  return toJxaScript(writeUnlockedCopy, oldPassword, newPassword);
 }

@@ -122,7 +122,7 @@ describe('password-prompt.service', () => {
         .mockResolvedValueOnce(answer('Encrypt', 'password-long'))
         .mockResolvedValueOnce(answer('Encrypt', 'password-long'));
 
-      const choice = await promptPassword(1, 'plan encrypted.pdf', checkPdfPassword);
+      const choice = await promptPassword(1, 'plan encrypted.pdf', { checkFormat: checkPdfPassword });
 
       expect(choice).toEqual({ kind: 'typed', password: 'password-long' });
       expect(shownMessages()[1]).toBe(
@@ -147,13 +147,37 @@ describe('password-prompt.service', () => {
       expect(choice).toEqual({ kind: 'cancelled' });
       expect(showDialog).toHaveBeenCalledTimes(2);
     });
+
+    it('should ask for the new password with a Change button when the purpose is change', async () => {
+      showDialog
+        .mockResolvedValueOnce(answer('Change', 'long-enough'))
+        .mockResolvedValueOnce(answer('Change', 'long-enough'));
+
+      const choice = await promptPassword(1, 'plan new password.pdf', { purpose: 'change' });
+
+      expect(choice).toEqual({ kind: 'typed', password: 'long-enough' });
+      expect(shownMessages()).toEqual(['New password for 1 item → plan new password.pdf', 'Type the password again']);
+      expect(showDialog.mock.calls.map(([options]) => options.buttons)).toEqual([
+        ['Cancel', 'Generate', 'Change'],
+        ['Cancel', 'Change'],
+      ]);
+    });
+
+    it('should confirm a generated password with Change when the purpose is change', async () => {
+      showDialog.mockResolvedValueOnce(answer('Generate')).mockResolvedValueOnce(answer('Change'));
+
+      const choice = await promptPassword(1, 'plan new password.pdf', { purpose: 'change' });
+
+      expect(choice).toEqual({ kind: 'generated', password: GENERATED });
+      expect(showDialog.mock.calls[1]?.[0]).toMatchObject({ buttons: ['Cancel', 'Change'], defaultButton: 'Change' });
+    });
   });
 
   describe('promptOpenPassword', () => {
     it('should ask once with a masked answer and name the zip', async () => {
       showDialog.mockResolvedValueOnce(answer('Decrypt', 'correct-horse'));
 
-      const password = await promptOpenPassword('Archive.zip', null);
+      const password = await promptOpenPassword('Archive.zip', null, 'decrypt');
 
       expect(password).toBe('correct-horse');
       expect(showDialog.mock.calls).toEqual([
@@ -172,7 +196,7 @@ describe('password-prompt.service', () => {
     it('should say that the last password was wrong', async () => {
       showDialog.mockResolvedValueOnce(answer('Decrypt', 'second-try'));
 
-      await promptOpenPassword('Archive.zip', 'wrong-password');
+      await promptOpenPassword('Archive.zip', 'wrong-password', 'decrypt');
 
       expect(shownMessages()).toEqual(['Password for Archive.zip\nWrong password - try again']);
     });
@@ -180,7 +204,7 @@ describe('password-prompt.service', () => {
     it('should say when the password opens the file but is not the owner password', async () => {
       showDialog.mockResolvedValueOnce(answer('Decrypt', 'owner-pw'));
 
-      await promptOpenPassword('plan.pdf', 'owner-needed');
+      await promptOpenPassword('plan.pdf', 'owner-needed', 'decrypt');
 
       expect(shownMessages()).toEqual([
         'Password for plan.pdf\nThis password opens the file - type the owner password to decrypt it',
@@ -190,9 +214,32 @@ describe('password-prompt.service', () => {
     it('should report a cancel', async () => {
       showDialog.mockResolvedValueOnce(answer('Cancel'));
 
-      const password = await promptOpenPassword('Archive.zip', null);
+      const password = await promptOpenPassword('Archive.zip', null, 'decrypt');
 
       expect(password).toBeNull();
+    });
+
+    it('should ask for the current password with a Continue button when the purpose is change', async () => {
+      showDialog.mockResolvedValueOnce(answer('Continue', 'old-pw'));
+
+      const password = await promptOpenPassword('plan.pdf', null, 'change');
+
+      expect(password).toBe('old-pw');
+      expect(showDialog.mock.calls[0]?.[0]).toMatchObject({
+        message: 'Current password for plan.pdf',
+        buttons: ['Cancel', 'Continue'],
+        defaultButton: 'Continue',
+      });
+    });
+
+    it('should ask for the owner password to change the password when the purpose is change', async () => {
+      showDialog.mockResolvedValueOnce(answer('Continue', 'owner-pw'));
+
+      await promptOpenPassword('plan.pdf', 'owner-needed', 'change');
+
+      expect(shownMessages()).toEqual([
+        'Current password for plan.pdf\nThis password opens the file - type the owner password to change its password',
+      ]);
     });
   });
 });

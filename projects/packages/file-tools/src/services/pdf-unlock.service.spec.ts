@@ -55,9 +55,9 @@ describe('pdf-unlock.service', () => {
 
       expect(line).toBe('Decrypted plan.pdf → plan decrypted.pdf');
       expect(promptOpenPassword.mock.calls).toEqual([
-        ['plan.pdf', null],
-        ['plan.pdf', 'wrong-password'],
-        ['plan.pdf', 'owner-needed'],
+        ['plan.pdf', null, 'decrypt'],
+        ['plan.pdf', 'wrong-password', 'decrypt'],
+        ['plan.pdf', 'owner-needed', 'decrypt'],
       ]);
     });
 

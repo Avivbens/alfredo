@@ -31,7 +31,7 @@ describe('password-retry.service', () => {
       const end = await writeWithPasswords('b.pdf', ['shared-pw'], write);
 
       expect(end).toEqual({ kind: 'written', password: 'own-pw' });
-      expect(promptOpenPassword.mock.calls).toEqual([['b.pdf', null]]);
+      expect(promptOpenPassword.mock.calls).toEqual([['b.pdf', null, 'decrypt']]);
     });
 
     it('should ask again with the reason until the password fits', async () => {
@@ -49,9 +49,9 @@ describe('password-retry.service', () => {
 
       expect(end).toEqual({ kind: 'written', password: 'own-pw' });
       expect(promptOpenPassword.mock.calls).toEqual([
-        ['b.pdf', null],
-        ['b.pdf', 'wrong-password'],
-        ['b.pdf', 'owner-needed'],
+        ['b.pdf', null, 'decrypt'],
+        ['b.pdf', 'wrong-password', 'decrypt'],
+        ['b.pdf', 'owner-needed', 'decrypt'],
       ]);
     });
 
@@ -73,6 +73,15 @@ describe('password-retry.service', () => {
 
       expect(end).toEqual({ kind: 'failed' });
       expect(promptOpenPassword).toHaveBeenCalledTimes(1);
+    });
+
+    it('should hand the purpose of the action to the prompt', async () => {
+      promptOpenPassword.mockResolvedValueOnce('old-pw');
+      const write = writeThatAccepts('old-pw');
+
+      await writeWithPasswords('b.pdf', [], write, 'change');
+
+      expect(promptOpenPassword.mock.calls).toEqual([['b.pdf', null, 'change']]);
     });
   });
 

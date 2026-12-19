@@ -46,7 +46,7 @@ describe('pdf-lock.service', () => {
       const summary = await encryptPdfs([source]);
 
       expect(summary).toBe('Encrypted 1 item');
-      expect(promptPassword).toHaveBeenCalledWith(1, 'plan encrypted.pdf', checkPdfPassword);
+      expect(promptPassword).toHaveBeenCalledWith(1, 'plan encrypted.pdf', { checkFormat: checkPdfPassword });
       expect(writeEncryptedPdf).toHaveBeenCalledWith(source, join(dir, 'plan encrypted.pdf'), 'correct-horse');
       expect(revealInFinder).toHaveBeenCalledWith(join(dir, 'plan encrypted.pdf'));
     });
@@ -59,7 +59,7 @@ describe('pdf-lock.service', () => {
       const copies = await readdir(dir);
       expect(summary).toBe('Encrypted 2 items');
       expect(promptPassword).toHaveBeenCalledTimes(1);
-      expect(promptPassword).toHaveBeenCalledWith(2, 'encrypted PDFs', checkPdfPassword);
+      expect(promptPassword).toHaveBeenCalledWith(2, 'encrypted PDFs', { checkFormat: checkPdfPassword });
       expect(copies.sort()).toEqual(['offer encrypted.pdf', 'plan encrypted.pdf']);
     });
 

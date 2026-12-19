@@ -7,24 +7,59 @@ import type { PasswordIssue } from '../common/password.util';
 import { DIALOG_TITLE } from '../config/constants';
 import type { PasswordChoice } from '../models/password-choice.model';
 
-const ENCRYPT = 'Encrypt';
 const GENERATE = 'Generate';
-const DECRYPT = 'Decrypt';
 export type OpenIssue = 'wrong-password' | 'owner-needed';
+type NewPasswordPurpose = 'encrypt' | 'change';
+export type OpenPurpose = 'decrypt' | 'change';
 
-const OPEN_ISSUE_TEXT: Record<OpenIssue, string> = {
-  'wrong-password': 'Wrong password - try again',
-  'owner-needed': 'This password opens the file - type the owner password to decrypt it',
-};
 const CANCELLED: PasswordChoice = { kind: 'cancelled' };
 
 type FormatCheck = (password: string) => PasswordIssue | null;
+
+interface PromptWording {
+  intro: string;
+  button: string;
+}
+
+interface OpenWording extends PromptWording {
+  ownerGoal: string;
+}
+
+interface NewPasswordRequest extends PromptWording {
+  checkFormat: FormatCheck;
+}
+
+export interface PromptPasswordOptions {
+  checkFormat?: FormatCheck;
+  purpose?: NewPasswordPurpose;
+}
+
+const NEW_PASSWORD_WORDING: Record<NewPasswordPurpose, PromptWording> = {
+  encrypt: { intro: 'Password for', button: 'Encrypt' },
+  change: { intro: 'New password for', button: 'Change' },
+};
+
+const OPEN_WORDING: Record<OpenPurpose, OpenWording> = {
+  decrypt: { intro: 'Password for', button: 'Decrypt', ownerGoal: 'decrypt it' },
+  change: { intro: 'Current password for', button: 'Continue', ownerGoal: 'change its password' },
+};
 
 function acceptAnyFormat(): null {
   return null;
 }
 
-async function askGenerated(): Promise<PasswordChoice> {
+function toOpenIssueText(issue: OpenIssue, ownerGoal: string): string {
+  switch (issue) {
+    case 'wrong-password': {
+      return 'Wrong password - try again';
+    }
+    case 'owner-needed': {
+      return `This password opens the file - type the owner password to ${ownerGoal}`;
+    }
+  }
+}
+
+async function askGenerated(button: string): Promise<PasswordChoice> {
   const password = generatePassword();
   await copyToClipboard(password, { sensitive: true });
 
@@ -32,53 +67,54 @@ async function askGenerated(): Promise<PasswordChoice> {
   const reply = await showDialog({
     title: DIALOG_TITLE,
     message,
-    buttons: ['Cancel', ENCRYPT],
-    defaultButton: ENCRYPT,
+    buttons: ['Cancel', button],
+    defaultButton: button,
   });
-  if (reply.button !== ENCRYPT) {
+  if (reply.button !== button) {
     return CANCELLED;
   }
 
   return { kind: 'generated', password };
 }
 
-async function askTyped(intro: string, issue: PasswordIssue | null, checkFormat: FormatCheck): Promise<PasswordChoice> {
+async function askTyped(request: NewPasswordRequest, issue: PasswordIssue | null): Promise<PasswordChoice> {
+  const { intro, button, checkFormat } = request;
   const issueLine = issue ? `\n${PASSWORD_ISSUE_TEXT[issue]}` : '';
   const message = `${intro}${issueLine}`;
   const first = await showDialog({
     title: DIALOG_TITLE,
     message,
-    buttons: ['Cancel', GENERATE, ENCRYPT],
-    defaultButton: ENCRYPT,
+    buttons: ['Cancel', GENERATE, button],
+    defaultButton: button,
     answer: 'hidden',
   });
   if (first.button === GENERATE) {
-    return askGenerated();
+    return askGenerated(button);
   }
 
-  if (first.button !== ENCRYPT) {
+  if (first.button !== button) {
     return CANCELLED;
   }
 
   const firstIssue = checkPassword(first.text) ?? checkFormat(first.text);
   if (firstIssue) {
-    return askTyped(intro, firstIssue, checkFormat);
+    return askTyped(request, firstIssue);
   }
 
   const second = await showDialog({
     title: DIALOG_TITLE,
     message: 'Type the password again',
-    buttons: ['Cancel', ENCRYPT],
-    defaultButton: ENCRYPT,
+    buttons: ['Cancel', button],
+    defaultButton: button,
     answer: 'hidden',
   });
-  if (second.button !== ENCRYPT) {
+  if (second.button !== button) {
     return CANCELLED;
   }
 
   const matchIssue = checkPassword(first.text, second.text);
   if (matchIssue) {
-    return askTyped(intro, matchIssue, checkFormat);
+    return askTyped(request, matchIssue);
   }
 
   return { kind: 'typed', password: first.text };
@@ -88,25 +124,32 @@ async function askTyped(intro: string, issue: PasswordIssue | null, checkFormat:
 export async function promptPassword(
   itemCount: number,
   targetName: string,
-  checkFormat: FormatCheck = acceptAnyFormat,
+  { checkFormat = acceptAnyFormat, purpose = 'encrypt' }: PromptPasswordOptions = {},
 ): Promise<PasswordChoice> {
   const items = toItemsLabel(itemCount);
+  const { intro, button } = NEW_PASSWORD_WORDING[purpose];
+  const request = { intro: `${intro} ${items} → ${targetName}`, button, checkFormat };
 
-  return askTyped(`Password for ${items} → ${targetName}`, null, checkFormat);
+  return askTyped(request, null);
 }
 
 /** Resolves to null on Cancel */
-export async function promptOpenPassword(fileName: string, issue: OpenIssue | null): Promise<string | null> {
-  const issueLine = issue ? `\n${OPEN_ISSUE_TEXT[issue]}` : '';
-  const message = `Password for ${fileName}${issueLine}`;
+export async function promptOpenPassword(
+  fileName: string,
+  issue: OpenIssue | null,
+  purpose: OpenPurpose,
+): Promise<string | null> {
+  const { intro, button, ownerGoal } = OPEN_WORDING[purpose];
+  const issueLine = issue ? `\n${toOpenIssueText(issue, ownerGoal)}` : '';
+  const message = `${intro} ${fileName}${issueLine}`;
   const reply = await showDialog({
     title: DIALOG_TITLE,
     message,
-    buttons: ['Cancel', DECRYPT],
-    defaultButton: DECRYPT,
+    buttons: ['Cancel', button],
+    defaultButton: button,
     answer: 'hidden',
   });
-  if (reply.button !== DECRYPT) {
+  if (reply.button !== button) {
     return null;
   }
 

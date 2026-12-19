@@ -86,7 +86,7 @@ export async function encryptPdfs(paths: string[]): Promise<string | null> {
   }
 
   const target = toTarget(plainPaths);
-  const choice = await promptPassword(plainPaths.length, target, checkPdfPassword);
+  const choice = await promptPassword(plainPaths.length, target, { checkFormat: checkPdfPassword });
   if (choice.kind === 'cancelled') {
     return null;
   }

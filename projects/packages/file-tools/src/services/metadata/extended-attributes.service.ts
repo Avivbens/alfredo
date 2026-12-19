@@ -1,8 +1,8 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { z } from 'zod';
-import { XATTR_BIN } from '../config/constants';
-import type { MetadataField, MetadataSection } from '../models/metadata.model';
+import { XATTR_BIN } from '../../config/constants';
+import type { MetadataField, MetadataSection } from '../../models/metadata.model';
 
 const execFileAsync = promisify(execFile);
 

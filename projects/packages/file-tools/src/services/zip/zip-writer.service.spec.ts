@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BlobReader, Uint8ArrayWriter, ZipReader } from '@zip.js/zip.js';
 import type { Entry, FileEntry } from '@zip.js/zip.js';
-import type { ZipSource } from '../models/zip-source.model';
+import type { ZipSource } from '../../models/zip-source.model';
 import { writeEncryptedZip } from './zip-writer.service';
 
 const { writeStreams } = vi.hoisted(() => ({ writeStreams: [] as WriteStream[] }));

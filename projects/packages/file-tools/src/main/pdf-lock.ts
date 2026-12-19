@@ -2,7 +2,7 @@ import { FastAlfred } from 'fast-alfred';
 import { toFailureMessage } from '../common/failure-message.util';
 import { notify } from '../common/notify.util';
 import { toSelectedPaths } from '../common/selected-paths.util';
-import { encryptPdfs } from '../services/pdf-lock.service';
+import { encryptPdfs } from '../services/pdf/pdf-lock.service';
 
 (async () => {
   const alfredClient = new FastAlfred();

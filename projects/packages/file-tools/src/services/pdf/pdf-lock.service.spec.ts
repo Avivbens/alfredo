@@ -2,8 +2,8 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkPdfPassword } from '../common/password.util';
-import type { PdfState } from '../models/pdf-lock.model';
+import { checkPdfPassword } from '../../common/password.util';
+import type { PdfState } from '../../models/pdf-lock.model';
 import { encryptPdfs } from './pdf-lock.service';
 
 const { promptPassword, revealInFinder, readPdfState, writeEncryptedPdf } = vi.hoisted(() => ({
@@ -12,8 +12,8 @@ const { promptPassword, revealInFinder, readPdfState, writeEncryptedPdf } = vi.h
   readPdfState: vi.fn(),
   writeEncryptedPdf: vi.fn(),
 }));
-vi.mock('./password-prompt.service', () => ({ promptPassword }));
-vi.mock('./reveal.service', () => ({ revealInFinder }));
+vi.mock('../passwords/password-prompt.service', () => ({ promptPassword }));
+vi.mock('../system/reveal.service', () => ({ revealInFinder }));
 vi.mock('./pdf.service', () => ({ readPdfState, writeEncryptedPdf }));
 
 const STATES: Record<string, PdfState> = { 'plan.pdf': 'plain', 'offer.pdf': 'plain', 'locked.pdf': 'encrypted' };

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BlobReader, Uint8ArrayWriter, ZipReader, ZipWriter } from '@zip.js/zip.js';
 import type { Entry, FileEntry } from '@zip.js/zip.js';
-import type { ZipSource } from '../models/zip-source.model';
+import type { ZipSource } from '../../models/zip-source.model';
 import { readZipState, verifyZipPassword, writeChangedZip, writeDecryptedZip } from './zip-decrypt.service';
 import { writeEncryptedZip } from './zip-writer.service';
 

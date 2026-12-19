@@ -2,10 +2,10 @@ import { execFile } from 'node:child_process';
 import { chmod, copyFile, mkdir, rm, stat } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import { promisify } from 'node:util';
-import { isFile } from '../common/is-file.util';
-import { findFreePath } from '../common/output-path.util';
-import { CLEAN_FOLDER_NAME, XATTR_BIN } from '../config/constants';
-import type { CleanResult } from '../models/clean-result.model';
+import { isFile } from '../../common/is-file.util';
+import { findFreePath } from '../../common/output-path.util';
+import { CLEAN_FOLDER_NAME, XATTR_BIN } from '../../config/constants';
+import type { CleanResult } from '../../models/clean-result.model';
 import { writeCleanDocument } from './document-clean.service';
 
 const execFileAsync = promisify(execFile);

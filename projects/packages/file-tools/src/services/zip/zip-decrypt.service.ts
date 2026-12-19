@@ -3,9 +3,9 @@ import { rename, rm } from 'node:fs/promises';
 import { Writable } from 'node:stream';
 import { BlobReader, ERR_INVALID_PASSWORD, ZipReader, ZipWriter, configure } from '@zip.js/zip.js';
 import type { Entry, FileEntry } from '@zip.js/zip.js';
-import { toPartialPath } from '../common/output-path.util';
-import { needsZip64 } from '../common/zip64.util';
-import { CONTENTS_NAME } from '../config/constants';
+import { toPartialPath } from '../../common/output-path.util';
+import { needsZip64 } from '../../common/zip64.util';
+import { CONTENTS_NAME } from '../../config/constants';
 import { toEncryption } from './zip-writer.service';
 import type { EntryEncryption } from './zip-writer.service';
 

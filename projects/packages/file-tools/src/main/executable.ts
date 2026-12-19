@@ -3,7 +3,7 @@ import { toExecutableSummary } from '../common/executable-summary.util';
 import { toFailureMessage } from '../common/failure-message.util';
 import { notify } from '../common/notify.util';
 import { toSelectedPaths } from '../common/selected-paths.util';
-import { makeExecutable } from '../services/executable.service';
+import { makeExecutable } from '../services/system/executable.service';
 
 (async () => {
   const alfredClient = new FastAlfred();

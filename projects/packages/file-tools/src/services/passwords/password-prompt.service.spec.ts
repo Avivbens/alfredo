@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkPdfPassword } from '../common/password.util';
+import { checkPdfPassword } from '../../common/password.util';
 import { promptOpenPassword, promptPassword } from './password-prompt.service';
 
 const { showDialog, generatePassword, copyToClipboard } = vi.hoisted(() => ({
@@ -8,7 +8,7 @@ const { showDialog, generatePassword, copyToClipboard } = vi.hoisted(() => ({
   copyToClipboard: vi.fn(),
 }));
 vi.mock('@alfredo/dialog', () => ({ showDialog }));
-vi.mock('../common/password-generator.util', () => ({ generatePassword }));
+vi.mock('../../common/password-generator.util', () => ({ generatePassword }));
 vi.mock('@alfredo/clipboard', () => ({ copyToClipboard }));
 
 const GENERATED = 'Hk3qzP-r7Tmwd-9xLbaS';

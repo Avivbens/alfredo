@@ -1,8 +1,8 @@
 import { lstat, readdir } from 'node:fs/promises';
 import { basename, join } from 'node:path';
-import { withSuffix } from '../common/output-path.util';
-import { SKIPPED_NAMES } from '../config/constants';
-import type { ZipSource } from '../models/zip-source.model';
+import { withSuffix } from '../../common/output-path.util';
+import { SKIPPED_NAMES } from '../../config/constants';
+import type { ZipSource } from '../../models/zip-source.model';
 
 /**
  * Only plain files and folders are kept: a symlink could loop back up the tree, and reading a named pipe, socket or

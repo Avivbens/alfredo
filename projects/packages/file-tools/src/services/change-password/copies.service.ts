@@ -3,9 +3,9 @@ import { dirname } from 'node:path';
 import { findFreePath, toSuffixedName } from '../../common/output-path.util';
 import { NEW_PASSWORD_SUFFIX } from '../../config/constants';
 import type { ChangeResult, UnlockedFile } from '../../models/change-password.model';
-import { writeChangedPdf } from '../pdf.service';
-import { revealInFinder } from '../reveal.service';
-import { writeChangedZip } from '../zip-decrypt.service';
+import { writeChangedPdf } from '../pdf/pdf.service';
+import { revealInFinder } from '../system/reveal.service';
+import { writeChangedZip } from '../zip/zip-decrypt.service';
 
 async function writeCopy(file: UnlockedFile, destination: string, newPassword: string): Promise<boolean> {
   switch (file.format) {

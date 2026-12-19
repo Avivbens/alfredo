@@ -1,13 +1,13 @@
 import { rm } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
-import { findFreePath, toSuffixedName } from '../common/output-path.util';
-import { checkPdfPassword } from '../common/password.util';
-import { toPdfLockSummary } from '../common/pdf-lock-summary.util';
-import { ENCRYPTED_SUFFIX } from '../config/constants';
-import type { PdfLockResult, PdfState } from '../models/pdf-lock.model';
-import { promptPassword } from './password-prompt.service';
+import { findFreePath, toSuffixedName } from '../../common/output-path.util';
+import { checkPdfPassword } from '../../common/password.util';
+import { toPdfLockSummary } from '../../common/pdf-lock-summary.util';
+import { ENCRYPTED_SUFFIX } from '../../config/constants';
+import type { PdfLockResult, PdfState } from '../../models/pdf-lock.model';
+import { promptPassword } from '../passwords/password-prompt.service';
+import { revealInFinder } from '../system/reveal.service';
 import { readPdfState, writeEncryptedPdf } from './pdf.service';
-import { revealInFinder } from './reveal.service';
 
 const SEVERAL_TARGET = 'encrypted PDFs';
 

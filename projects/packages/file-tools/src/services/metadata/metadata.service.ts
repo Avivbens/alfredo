@@ -1,5 +1,5 @@
-import { toDocumentSections } from '../common/document-sections.util';
-import type { MetadataSection } from '../models/metadata.model';
+import { toDocumentSections } from '../../common/document-sections.util';
+import type { MetadataSection } from '../../models/metadata.model';
 import { readDocumentMetadata } from './document-metadata.service';
 import { readExtendedAttributes } from './extended-attributes.service';
 

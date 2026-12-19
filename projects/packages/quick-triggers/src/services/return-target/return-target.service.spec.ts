@@ -35,6 +35,14 @@ describe('return-target.service', () => {
       expect(takeReturnTarget(cache)).toBeNull();
     });
 
+    it('should leave an empty cache unwritten, since each write syncs the file to disk on every press', () => {
+      const { cache, fake } = toMapCache();
+
+      takeReturnTarget(cache);
+
+      expect(fake.delete).not.toHaveBeenCalled();
+    });
+
     it('should treat a stored value of another shape as nothing, and clear it', () => {
       const { cache, store } = toMapCache({ [RETURN_TARGET_KEY]: 'com.microsoft.VSCode' });
 

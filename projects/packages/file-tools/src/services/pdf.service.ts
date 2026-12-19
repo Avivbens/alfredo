@@ -64,7 +64,8 @@ export async function writeChangedPdf(
 
   try {
     const raw = await runAppleScript(script, { language: 'JavaScript', args: [source, destination] });
-    return raw === 'written';
+    const outcome = pdfDecryptOutcomeSchema.parse(raw);
+    return outcome === 'written';
   } catch {
     return false;
   }

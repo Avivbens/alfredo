@@ -3,7 +3,7 @@ import { toFailureMessage } from '../common/failure-message.util';
 import { notify } from '../common/notify.util';
 import { toQuarantineSummary } from '../common/quarantine-summary.util';
 import { toSelectedPaths } from '../common/selected-paths.util';
-import { removeQuarantine } from '../services/quarantine.service';
+import { removeQuarantine } from '../services/system/quarantine.service';
 
 (async () => {
   const alfredClient = new FastAlfred();

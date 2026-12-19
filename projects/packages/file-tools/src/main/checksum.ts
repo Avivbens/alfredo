@@ -5,7 +5,7 @@ import { toFailureMessage } from '../common/failure-message.util';
 import { notify } from '../common/notify.util';
 import { toSelectedPaths } from '../common/selected-paths.util';
 import type { HashedFile } from '../models/checksum-result.model';
-import { hashFile } from '../services/checksum.service';
+import { hashFile } from '../services/system/checksum.service';
 
 (async () => {
   const alfredClient = new FastAlfred();

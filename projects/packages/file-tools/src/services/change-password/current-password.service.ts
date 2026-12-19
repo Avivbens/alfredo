@@ -1,9 +1,9 @@
 import { basename } from 'node:path';
 import type { ChangeResult, LockedFile, UnlockOutcome, UnlockedFile } from '../../models/change-password.model';
-import { rememberPassword, writeWithPasswords } from '../password-retry.service';
-import type { WriteAttempt } from '../password-retry.service';
-import { verifyPdfPassword } from '../pdf.service';
-import { verifyZipPassword } from '../zip-decrypt.service';
+import { rememberPassword, writeWithPasswords } from '../passwords/password-retry.service';
+import type { WriteAttempt } from '../passwords/password-retry.service';
+import { verifyPdfPassword } from '../pdf/pdf.service';
+import { verifyZipPassword } from '../zip/zip-decrypt.service';
 
 /** `writeWithPasswords` stops on `written`, so a password that unlocks the file reports as one */
 async function checkZip(path: string, password: string): Promise<WriteAttempt> {

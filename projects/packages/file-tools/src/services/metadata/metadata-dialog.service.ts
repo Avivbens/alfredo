@@ -1,10 +1,10 @@
 import { basename } from 'node:path';
 import { copyToClipboard } from '@alfredo/clipboard';
 import { showDialog } from '@alfredo/dialog';
-import { toFailureMessage } from '../common/failure-message.util';
-import { isFile } from '../common/is-file.util';
-import { toDialogText, toMetadataText } from '../common/metadata-text.util';
-import { DIALOG_TITLE } from '../config/constants';
+import { toFailureMessage } from '../../common/failure-message.util';
+import { isFile } from '../../common/is-file.util';
+import { toDialogText, toMetadataText } from '../../common/metadata-text.util';
+import { DIALOG_TITLE } from '../../config/constants';
 import { readMetadata } from './metadata.service';
 
 const COPY = 'Copy';

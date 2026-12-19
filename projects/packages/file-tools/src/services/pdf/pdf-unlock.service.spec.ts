@@ -9,12 +9,12 @@ const { promptOpenPassword, revealInFinder, readPdfState, writeDecryptedPdf, fin
   findFreePath: vi.fn(),
   rm: vi.fn(),
 }));
-vi.mock('./password-prompt.service', () => ({ promptOpenPassword }));
-vi.mock('./reveal.service', () => ({ revealInFinder }));
+vi.mock('../passwords/password-prompt.service', () => ({ promptOpenPassword }));
+vi.mock('../system/reveal.service', () => ({ revealInFinder }));
 vi.mock('./pdf.service', () => ({ readPdfState, writeDecryptedPdf }));
 vi.mock('node:fs/promises', () => ({ rm }));
-vi.mock('../common/output-path.util', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../common/output-path.util')>();
+vi.mock('../../common/output-path.util', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../common/output-path.util')>();
   return { ...actual, findFreePath };
 });
 

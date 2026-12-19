@@ -1,11 +1,11 @@
 import { rm } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
-import { findFreePath, toSuffixedName } from '../common/output-path.util';
-import { DECRYPTED_SUFFIX } from '../config/constants';
-import { writeWithPasswords } from './password-retry.service';
-import type { DecryptReport } from './password-retry.service';
+import { findFreePath, toSuffixedName } from '../../common/output-path.util';
+import { DECRYPTED_SUFFIX } from '../../config/constants';
+import { writeWithPasswords } from '../passwords/password-retry.service';
+import type { DecryptReport } from '../passwords/password-retry.service';
+import { revealInFinder } from '../system/reveal.service';
 import { readPdfState, writeDecryptedPdf } from './pdf.service';
-import { revealInFinder } from './reveal.service';
 
 function toReport(line: string | null): DecryptReport {
   return { line, password: null };

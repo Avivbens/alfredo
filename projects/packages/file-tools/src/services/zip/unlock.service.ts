@@ -1,8 +1,8 @@
 import { basename, dirname } from 'node:path';
-import { findFreePath, toDecryptedName } from '../common/output-path.util';
-import { writeWithPasswords } from './password-retry.service';
-import type { DecryptReport, WriteAttempt } from './password-retry.service';
-import { revealInFinder } from './reveal.service';
+import { findFreePath, toDecryptedName } from '../../common/output-path.util';
+import { writeWithPasswords } from '../passwords/password-retry.service';
+import type { DecryptReport, WriteAttempt } from '../passwords/password-retry.service';
+import { revealInFinder } from '../system/reveal.service';
 import { readZipState, writeDecryptedZip } from './zip-decrypt.service';
 
 function toReport(line: string | null): DecryptReport {

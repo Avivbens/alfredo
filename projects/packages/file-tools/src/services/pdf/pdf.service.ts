@@ -1,6 +1,6 @@
 import { runAppleScript } from '@alfredo/run-applescript';
-import { pdfDecryptOutcomeSchema, pdfPasswordCheckSchema, pdfStateSchema } from '../models/pdf-lock.model';
-import type { PdfDecryptOutcome, PdfPasswordCheck, PdfState } from '../models/pdf-lock.model';
+import { pdfDecryptOutcomeSchema, pdfPasswordCheckSchema, pdfStateSchema } from '../../models/pdf-lock.model';
+import type { PdfDecryptOutcome, PdfPasswordCheck, PdfState } from '../../models/pdf-lock.model';
 import {
   READ_PDF_STATE_SCRIPT,
   toChangePdfPasswordScript,

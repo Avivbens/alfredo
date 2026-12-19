@@ -6,10 +6,10 @@ import { notify } from '../common/notify.util';
 import { findFreePath, toArchiveName } from '../common/output-path.util';
 import { toSelectedPaths } from '../common/selected-paths.util';
 import { settingsSchema } from '../models/settings.model';
-import { collectEntries } from '../services/collect-entries.service';
-import { promptPassword } from '../services/password-prompt.service';
-import { revealInFinder } from '../services/reveal.service';
-import { writeEncryptedZip } from '../services/zip-writer.service';
+import { promptPassword } from '../services/passwords/password-prompt.service';
+import { revealInFinder } from '../services/system/reveal.service';
+import { collectEntries } from '../services/zip/collect-entries.service';
+import { writeEncryptedZip } from '../services/zip/zip-writer.service';
 
 (async () => {
   const alfredClient = new FastAlfred();

@@ -3,8 +3,8 @@ import { toCleanSummary } from '../common/clean-summary.util';
 import { toFailureMessage } from '../common/failure-message.util';
 import { notify } from '../common/notify.util';
 import { toSelectedPaths } from '../common/selected-paths.util';
-import { writeCleanCopies } from '../services/clean-copy.service';
-import { revealInFinder } from '../services/reveal.service';
+import { writeCleanCopies } from '../services/clean/clean-copy.service';
+import { revealInFinder } from '../services/system/reveal.service';
 
 (async () => {
   const alfredClient = new FastAlfred();

@@ -8,11 +8,11 @@ const { promptOpenPassword, revealInFinder, readZipState, writeDecryptedZip, fin
   writeDecryptedZip: vi.fn(),
   findFreePath: vi.fn(),
 }));
-vi.mock('./password-prompt.service', () => ({ promptOpenPassword }));
-vi.mock('./reveal.service', () => ({ revealInFinder }));
+vi.mock('../passwords/password-prompt.service', () => ({ promptOpenPassword }));
+vi.mock('../system/reveal.service', () => ({ revealInFinder }));
 vi.mock('./zip-decrypt.service', () => ({ readZipState, writeDecryptedZip }));
-vi.mock('../common/output-path.util', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../common/output-path.util')>();
+vi.mock('../../common/output-path.util', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../common/output-path.util')>();
   return { ...actual, findFreePath };
 });
 

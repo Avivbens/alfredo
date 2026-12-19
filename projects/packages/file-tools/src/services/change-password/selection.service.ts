@@ -1,6 +1,6 @@
 import type { ChangeResult, LockedEntry, Selection, SortedFile } from '../../models/change-password.model';
-import { readPdfState } from '../pdf.service';
-import { readZipState } from '../zip-decrypt.service';
+import { readPdfState } from '../pdf/pdf.service';
+import { readZipState } from '../zip/zip-decrypt.service';
 
 function isLocked(file: SortedFile): file is LockedEntry {
   return file.kind === 'locked';

@@ -1,11 +1,11 @@
 import { copyToClipboard } from '@alfredo/clipboard';
 import { showDialog } from '@alfredo/dialog';
-import { toItemsLabel } from '../common/items-label.util';
-import { generatePassword } from '../common/password-generator.util';
-import { PASSWORD_ISSUE_TEXT, checkPassword } from '../common/password.util';
-import type { PasswordIssue } from '../common/password.util';
-import { DIALOG_TITLE } from '../config/constants';
-import type { PasswordChoice } from '../models/password-choice.model';
+import { toItemsLabel } from '../../common/items-label.util';
+import { generatePassword } from '../../common/password-generator.util';
+import { PASSWORD_ISSUE_TEXT, checkPassword } from '../../common/password.util';
+import type { PasswordIssue } from '../../common/password.util';
+import { DIALOG_TITLE } from '../../config/constants';
+import type { PasswordChoice } from '../../models/password-choice.model';
 
 const GENERATE = 'Generate';
 export type OpenIssue = 'wrong-password' | 'owner-needed';

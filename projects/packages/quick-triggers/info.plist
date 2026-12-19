@@ -122,6 +122,8 @@ https://github.com/Avivbens/alfredo</string>
     <dict>
       <key>AA560D86-159A-4F5C-81A4-460DBA74473A</key>
       <dict>
+        <key>note</key>
+        <string>Show Desktop - double-click to set your key, such as F13</string>
         <key>xpos</key>
         <integer>140</integer>
         <key>ypos</key>

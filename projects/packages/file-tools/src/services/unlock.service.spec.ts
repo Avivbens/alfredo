@@ -47,8 +47,8 @@ describe('unlock.service', () => {
 
       expect(line).toBe('Decrypted Archive.zip → Archive decrypted.zip');
       expect(promptOpenPassword.mock.calls).toEqual([
-        ['Archive.zip', null],
-        ['Archive.zip', 'wrong-password'],
+        ['Archive.zip', null, 'decrypt'],
+        ['Archive.zip', 'wrong-password', 'decrypt'],
       ]);
     });
 

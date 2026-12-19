@@ -1,5 +1,5 @@
 import { promptOpenPassword } from './password-prompt.service';
-import type { OpenIssue } from './password-prompt.service';
+import type { OpenIssue, OpenPurpose } from './password-prompt.service';
 
 export type WriteAttempt = 'written' | OpenIssue | 'failed';
 
@@ -25,8 +25,13 @@ async function writeWithKnown(knownPasswords: readonly string[], write: WriteWit
   return null;
 }
 
-async function writeWithPrompt(fileName: string, issue: OpenIssue | null, write: WriteWith): Promise<WriteEnd> {
-  const password = await promptOpenPassword(fileName, issue);
+async function writeWithPrompt(
+  fileName: string,
+  issue: OpenIssue | null,
+  write: WriteWith,
+  purpose: OpenPurpose,
+): Promise<WriteEnd> {
+  const password = await promptOpenPassword(fileName, issue, purpose);
   if (password === null) {
     return { kind: 'cancelled' };
   }
@@ -40,7 +45,7 @@ async function writeWithPrompt(fileName: string, issue: OpenIssue | null, write:
     return { kind: 'failed' };
   }
 
-  return writeWithPrompt(fileName, attempt, write);
+  return writeWithPrompt(fileName, attempt, write, purpose);
 }
 
 /** Files that are selected together often share a password, so the ones that worked are tried before the prompt */
@@ -48,23 +53,30 @@ export async function writeWithPasswords(
   fileName: string,
   knownPasswords: readonly string[],
   write: WriteWith,
+  purpose: OpenPurpose = 'decrypt',
 ): Promise<WriteEnd> {
   const password = await writeWithKnown(knownPasswords, write);
   if (password !== null) {
     return { kind: 'written', password };
   }
 
-  return writeWithPrompt(fileName, null, write);
+  return writeWithPrompt(fileName, null, write, purpose);
 }
 
 /** The passwords stay in memory for this run only. The newest goes first, because it is the most probable for the next file */
+export function rememberPassword(knownPasswords: string[], password: string): void {
+  if (!knownPasswords.includes(password)) {
+    knownPasswords.unshift(password);
+  }
+}
+
 export async function decryptSelection(paths: string[], decryptOne: DecryptOne): Promise<string[]> {
   const knownPasswords: string[] = [];
   const lines: string[] = [];
   for (const path of paths) {
     const { line, password } = await decryptOne(path, knownPasswords);
-    if (password !== null && !knownPasswords.includes(password)) {
-      knownPasswords.unshift(password);
+    if (password !== null) {
+      rememberPassword(knownPasswords, password);
     }
 
     if (line !== null) {

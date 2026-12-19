@@ -17,12 +17,7 @@ Alfred removes hotkeys on import, so set your key once: double-click the \`Hotke
 
 Press your key to move all windows aside and show the desktop. Press it again to bring the windows back.
 
-From a full-screen app, the key first moves you to your desktop Space, then shows the desktop. The app stays full screen in its own Space.
-Press the key again to bring the windows back and go back to that app. If you pick another app first, the next press only shows the desktop.
-
-### Permissions
-
-The first time, macOS can ask you to let Alfred control Finder. Allow it, because the workflow brings Finder to the front to leave a full-screen Space.
+From a full-screen app, the first press moves you to the desktop Space, and the second press goes back to the app.
 
 To view the workflow codebase, click here:
 ${homepage}

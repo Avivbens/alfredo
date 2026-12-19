@@ -1,7 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { IBookmark, IUIBookmark, Type, iBookmarkResSchema } from '../models/bookmark.schema';
+import { z } from 'zod';
+import { type Cache, loadCached } from '@alfredo/cache';
+import { CACHE_BOOKMARKS_KEY, CACHE_TTL } from '../common/constants';
+import { IBookmark, IUIBookmark, Type, iBookmarkResSchema, iUIBookmarkSchema } from '../models/bookmark.schema';
 
 /**
  * Managed / signed-in Chrome profiles keep their bookmarks in `AccountBookmarks`
@@ -38,6 +41,17 @@ export async function getBookmarks(profiles: string[]): Promise<IUIBookmark[]> {
       ...recursivelyFlatBookmarks(roots.other?.children ?? [], profile),
     ];
   });
+}
+
+export function loadBookmarks(cache: Cache, profiles: string[]): Promise<IUIBookmark[]> {
+  return loadCached(
+    cache,
+    CACHE_BOOKMARKS_KEY,
+    CACHE_TTL,
+    z.array(iUIBookmarkSchema),
+    () => getBookmarks(profiles),
+    (found) => found.length > 0,
+  );
 }
 
 function recursivelyFlatBookmarks(bookmarks: IBookmark[], profile: string, prefix = ''): IUIBookmark[] {

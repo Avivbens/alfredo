@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FINDER_BUNDLE_ID, SPACE_POLL_ATTEMPTS } from '../config/constants';
-import { activateIfRunning } from './app.service';
-import { readScreenState } from './screen.service';
+import { FINDER_BUNDLE_ID, SPACE_POLL_ATTEMPTS } from '../../config/constants';
+import { activateIfRunning } from '../app/app.service';
+import { readScreenState } from '../screen/screen.service';
 import { leaveFullScreenSpace } from './space.service';
 
 vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn() }));
-vi.mock('./app.service', () => ({ activateIfRunning: vi.fn() }));
-vi.mock('./screen.service', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./screen.service')>()),
+vi.mock('../app/app.service', () => ({ activateIfRunning: vi.fn() }));
+vi.mock('../screen/screen.service', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../screen/screen.service')>()),
   readScreenState: vi.fn(),
 }));
 

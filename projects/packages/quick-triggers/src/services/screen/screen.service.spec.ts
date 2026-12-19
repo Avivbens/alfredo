@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ScreenState } from '../models/screen-state.schema';
+import type { ScreenState } from '../../models/screen-state.schema';
 import { READ_SCREEN_STATE_SCRIPT } from './screen.script';
 import { isDesktopSpace, isFullScreenSpace, readScreenState } from './screen.service';
 

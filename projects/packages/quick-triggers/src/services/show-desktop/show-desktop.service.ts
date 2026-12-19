@@ -1,14 +1,14 @@
-import { DockNotification } from '../common/dock-notification.enum';
-import { FINDER_BUNDLE_ID } from '../config/constants';
-import type { ReturnTarget } from '../models/return-target.schema';
-import type { ScreenState } from '../models/screen-state.schema';
-import type { ShowDesktopStep } from '../models/show-desktop-step.model';
-import { activateIfRunning } from './app.service';
-import { sendDockNotification } from './dock/dock.service';
-import { rememberReturnTarget, takeReturnTarget } from './return-target.service';
-import type { ReturnTargetCache } from './return-target.service';
-import { isFullScreenSpace, readScreenState } from './screen.service';
-import { leaveFullScreenSpace } from './space.service';
+import { DockNotification } from '../../common/dock-notification.enum';
+import { FINDER_BUNDLE_ID } from '../../config/constants';
+import type { ReturnTarget } from '../../models/return-target.schema';
+import type { ScreenState } from '../../models/screen-state.schema';
+import type { ShowDesktopStep } from '../../models/show-desktop-step.model';
+import { activateIfRunning } from '../app/app.service';
+import { sendDockNotification } from '../dock/dock.service';
+import { rememberReturnTarget, takeReturnTarget } from '../return-target/return-target.service';
+import type { ReturnTargetCache } from '../return-target/return-target.service';
+import { isFullScreenSpace, readScreenState } from '../screen/screen.service';
+import { leaveFullScreenSpace } from '../space/space.service';
 
 export async function showDesktop(cache: ReturnTargetCache): Promise<ShowDesktopStep['kind']> {
   const state = await readScreenState();

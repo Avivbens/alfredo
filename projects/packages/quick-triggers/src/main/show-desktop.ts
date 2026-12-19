@@ -1,5 +1,5 @@
 import { FastAlfred } from 'fast-alfred';
-import { showDesktop } from '../services/show-desktop.service';
+import { showDesktop } from '../services/show-desktop/show-desktop.service';
 
 (async () => {
   const alfredClient = new FastAlfred();

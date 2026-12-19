@@ -1,7 +1,7 @@
 import { runAppleScript } from '@alfredo/run-applescript';
-import { DESKTOP_SPACE_TYPE, FULL_SCREEN_SPACE_TYPE } from '../config/constants';
-import { screenStateSchema } from '../models/screen-state.schema';
-import type { ScreenState } from '../models/screen-state.schema';
+import { DESKTOP_SPACE_TYPE, FULL_SCREEN_SPACE_TYPE } from '../../config/constants';
+import { screenStateSchema } from '../../models/screen-state.schema';
+import type { ScreenState } from '../../models/screen-state.schema';
 import { READ_SCREEN_STATE_SCRIPT } from './screen.script';
 
 export async function readScreenState(): Promise<ScreenState> {

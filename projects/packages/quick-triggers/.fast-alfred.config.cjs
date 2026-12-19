@@ -11,15 +11,7 @@ Run a macOS action with one key. The first trigger is Show Desktop.
 
 ## Usage
 
-### Set your key
-
-Alfred removes hotkeys when you import a workflow, so set your key once:
-
-1. Open this workflow in Alfred Preferences
-2. Double-click the \`Hotkey\` trigger
-3. Press the one key that you want, then save
-
-Use a key that you never type, such as F13 to F19 or \`§\`. A plain letter key stops that letter from typing in every app.
+Alfred removes hotkeys on import, so set your key once: double-click the \`Hotkey\` trigger and press a key that you never type, such as F13 or \`§\`.
 
 ### Show Desktop
 
@@ -27,9 +19,7 @@ Press your key to move all windows aside and show the desktop. Press it again to
 
 ## More triggers (TBD)
 
-* App Exposé - the windows of the front app
-* Mission Control
-* Toggle full screen for the front app
+App Exposé, Mission Control, and full screen for the front app.
 
 To view the workflow codebase, click here:
 ${homepage}

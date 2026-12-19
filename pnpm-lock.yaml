@@ -449,6 +449,12 @@ importers:
 
   projects/packages/search-bookmark:
     dependencies:
+      '@alfredo/cache':
+        specifier: workspace:*
+        version: link:../../libs/cache
+      '@alfredo/chrome-profiles':
+        specifier: workspace:*
+        version: link:../../libs/chrome-profiles
       '@alfredo/run-applescript':
         specifier: workspace:*
         version: link:../../libs/run-applescript

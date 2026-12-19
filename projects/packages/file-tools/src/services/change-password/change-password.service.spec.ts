@@ -2,10 +2,10 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkPdfPassword } from '../common/password.util';
-import type { PdfState } from '../models/pdf-lock.model';
+import { checkPdfPassword } from '../../common/password.util';
+import type { PdfState } from '../../models/pdf-lock.model';
+import type { ZipState } from '../zip-decrypt.service';
 import { changePasswords } from './change-password.service';
-import type { ZipState } from './zip-decrypt.service';
 
 const {
   promptPassword,
@@ -28,10 +28,10 @@ const {
   verifyZipPassword: vi.fn(),
   writeChangedZip: vi.fn(),
 }));
-vi.mock('./password-prompt.service', () => ({ promptPassword, promptOpenPassword }));
-vi.mock('./reveal.service', () => ({ revealInFinder }));
-vi.mock('./pdf.service', () => ({ readPdfState, verifyPdfPassword, writeChangedPdf }));
-vi.mock('./zip-decrypt.service', () => ({ readZipState, verifyZipPassword, writeChangedZip }));
+vi.mock('../password-prompt.service', () => ({ promptPassword, promptOpenPassword }));
+vi.mock('../reveal.service', () => ({ revealInFinder }));
+vi.mock('../pdf.service', () => ({ readPdfState, verifyPdfPassword, writeChangedPdf }));
+vi.mock('../zip-decrypt.service', () => ({ readZipState, verifyZipPassword, writeChangedZip }));
 
 const OLD_PASSWORD = 'old-password';
 const NEW_PASSWORD = 'new-password';

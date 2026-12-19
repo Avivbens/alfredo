@@ -1,11 +1,13 @@
 {
   "name": "quick-triggers",
   "version": "1.0.0",
-  "description": "TODO",
+  "description": "Run a macOS action with one key, starting with Show Desktop",
   "keywords": [
     "alfred",
     "workflow",
-    "TODO"
+    "hotkey",
+    "show desktop",
+    "desktop"
   ],
   "homepage": "https://github.com/Avivbens/alfredo",
   "author": {

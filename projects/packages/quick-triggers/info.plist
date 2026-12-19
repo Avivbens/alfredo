@@ -4,12 +4,28 @@
   <dict>
     <key>bundleid</key>
     <string>com.alfredapp.avivbens.quick-triggers</string>
+    <key>category</key>
+    <string>Productivity</string>
     <key>connections</key>
-    <dict></dict>
+    <dict>
+      <key>AA560D86-159A-4F5C-81A4-460DBA74473A</key>
+      <array>
+        <dict>
+          <key>destinationuid</key>
+          <string>8480CDBB-06C6-4DA6-9F3C-96B852CB77AC</string>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+        </dict>
+      </array>
+    </dict>
     <key>createdby</key>
-    <string></string>
+    <string>Aviv Ben Shahar</string>
     <key>description</key>
-    <string></string>
+    <string>Run a macOS action with one key, starting with Show Desktop</string>
     <key>disabled</key>
     <false></false>
     <key>name</key>
@@ -19,63 +35,104 @@
       <dict>
         <key>config</key>
         <dict>
-          <key>alfredfiltersresults</key>
-          <false></false>
-          <key>alfredfiltersresultsmatchmode</key>
+          <key>action</key>
           <integer>0</integer>
-          <key>argumenttreatemptyqueryasnil</key>
-          <false></false>
-          <key>argumenttrimmode</key>
+          <key>argument</key>
           <integer>0</integer>
-          <key>argumenttype</key>
-          <integer>1</integer>
+          <key>focusedappvariable</key>
+          <false></false>
+          <key>focusedappvariablename</key>
+          <string></string>
+          <key>hotkey</key>
+          <integer>0</integer>
+          <key>hotmod</key>
+          <integer>0</integer>
+          <key>hotstring</key>
+          <string></string>
+          <key>leftcursor</key>
+          <false></false>
+          <key>modsmode</key>
+          <integer>0</integer>
+          <key>relatedAppsMode</key>
+          <integer>0</integer>
+        </dict>
+        <key>type</key>
+        <string>alfred.workflow.trigger.hotkey</string>
+        <key>uid</key>
+        <string>AA560D86-159A-4F5C-81A4-460DBA74473A</string>
+        <key>version</key>
+        <integer>2</integer>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>concurrently</key>
+          <false></false>
           <key>escaping</key>
           <integer>102</integer>
-          <key>keyword</key>
-          <string>quick-triggers</string>
-          <key>queuedelaycustom</key>
-          <integer>3</integer>
-          <key>queuedelayimmediatelyinitially</key>
-          <true></true>
-          <key>queuedelaymode</key>
-          <integer>0</integer>
-          <key>queuemode</key>
-          <integer>1</integer>
-          <key>runningsubtext</key>
-          <string></string>
           <key>script</key>
-          <string>./esbuild/assets/run-node.sh esbuild/quick-triggers.js "$1"</string>
+          <string>./esbuild/assets/run-node.sh esbuild/show-desktop.js</string>
           <key>scriptargtype</key>
           <integer>1</integer>
           <key>scriptfile</key>
           <string></string>
-          <key>subtext</key>
-          <string></string>
-          <key>title</key>
-          <string>Quick Triggers</string>
           <key>type</key>
           <integer>11</integer>
-          <key>withspace</key>
-          <true></true>
         </dict>
         <key>type</key>
-        <string>alfred.workflow.input.scriptfilter</string>
+        <string>alfred.workflow.action.script</string>
         <key>uid</key>
-        <string>506F3F1E-76DB-4FA5-A703-488524C50FAA</string>
+        <string>8480CDBB-06C6-4DA6-9F3C-96B852CB77AC</string>
         <key>version</key>
-        <integer>3</integer>
+        <integer>2</integer>
       </dict>
     </array>
     <key>readme</key>
-    <string></string>
+    <string>#### Thank you for using Quick Triggers! ✨
+
+## Features
+
+Run a macOS action with one key. The first trigger is Show Desktop.
+
+## Usage
+
+### Set your key
+
+Alfred removes hotkeys when you import a workflow, so set your key once:
+
+1. Open this workflow in Alfred Preferences
+2. Double-click the `Hotkey` trigger
+3. Press the one key that you want, then save
+
+Use a key that you never type, such as F13 to F19 or `§`. A plain letter key stops that letter from typing in every app.
+
+### Show Desktop
+
+Press your key to move all windows aside and show the desktop. Press it again to bring the windows back.
+
+## More triggers (TBD)
+
+* App Exposé - the windows of the front app
+* Mission Control
+* Toggle full screen for the front app
+
+To view the workflow codebase, click here:
+https://github.com/Avivbens/alfredo</string>
     <key>uidata</key>
     <dict>
-      <key>506F3F1E-76DB-4FA5-A703-488524C50FAA</key>
+      <key>AA560D86-159A-4F5C-81A4-460DBA74473A</key>
       <dict>
         <key>xpos</key>
-        <integer>75</integer>
+        <integer>140</integer>
         <key>ypos</key>
-        <integer>75</integer>
+        <integer>185</integer>
+      </dict>
+      <key>8480CDBB-06C6-4DA6-9F3C-96B852CB77AC</key>
+      <dict>
+        <key>xpos</key>
+        <integer>475</integer>
+        <key>ypos</key>
+        <integer>185</integer>
       </dict>
     </dict>
     <key>userconfigurationconfig</key>
@@ -83,6 +140,6 @@
     <key>version</key>
     <string>1.0.0</string>
     <key>webaddress</key>
-    <string></string>
+    <string>https://github.com/Avivbens/alfredo</string>
   </dict>
 </plist>

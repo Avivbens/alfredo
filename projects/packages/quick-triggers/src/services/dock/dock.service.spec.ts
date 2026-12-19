@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DockNotification } from '../common/dock-notification.enum';
+import { DockNotification } from '../../common/dock-notification.enum';
 import { POST_DOCK_NOTIFICATION_SCRIPT } from './dock.script';
 import { sendDockNotification } from './dock.service';
 

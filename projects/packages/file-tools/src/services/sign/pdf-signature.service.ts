@@ -15,23 +15,34 @@ export interface SignedPdf {
   timestamped: boolean;
 }
 
-/** The new signature goes after the source bytes, so the signatures that the PDF already has stay valid */
-export async function signPdf(source: Buffer, identity: SigningIdentity): Promise<SignedPdf> {
+/** The space goes after the source bytes, so the signatures that the PDF already has stay valid */
+async function appendSignatureSpace(source: Buffer): Promise<Buffer> {
   const document = await PDFDocument.load(source, { forIncrementalUpdate: true, updateMetadata: false });
   if (allowsNoChanges(document)) {
     throw new LockedPdfError();
   }
 
-  const useObjectStreams = hasCompressedTable(source);
   addEmptySignature(document);
+  const useObjectStreams = hasCompressedTable(source);
   const saved = await document.save({ useObjectStreams, updateFieldAppearances: false });
-  const bytes = Buffer.from(saved);
+
+  return Buffer.from(saved);
+}
+
+async function isSignedCorrectly(signed: Buffer, source: Buffer): Promise<boolean> {
+  const keepsSource = signed.subarray(0, source.length).equals(source);
+  const signatures = await readSignatures(signed);
+  const newest = signatures.at(-1);
+
+  return keepsSource && newest?.kind === 'checked' && newest.content === 'unchanged';
+}
+
+export async function signPdf(source: Buffer, identity: SigningIdentity): Promise<SignedPdf> {
+  const bytes = await appendSignatureSpace(source);
   const timestamped = await fillSignature(bytes, source.length, identity);
 
-  const signatures = await readSignatures(bytes);
-  const own = signatures.at(-1);
-  const keepsSource = bytes.subarray(0, source.length).equals(source);
-  if (!keepsSource || own?.kind !== 'checked' || own.content !== 'unchanged') {
+  const correct = await isSignedCorrectly(bytes, source);
+  if (!correct) {
     throw new Error('the signed copy did not pass its own check');
   }
 

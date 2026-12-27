@@ -9,10 +9,14 @@ const EMPTY_CONTENTS = '0'.repeat(SIGNATURE_SIZE_BYTES * 2);
 /** As wide as the largest offset, so the real numbers fit in its place */
 const EMPTY_OFFSET = 9_999_999_999;
 const EMPTY_RANGE = `${EMPTY_OFFSET} ${EMPTY_OFFSET} ${EMPTY_OFFSET}`;
-/** Print and Locked */
-const WIDGET_FLAGS = 132;
-/** SignaturesExist and AppendOnly */
-const FORM_FLAGS = 3;
+
+const PRINT = 4;
+const LOCKED = 128;
+const WIDGET_FLAGS = PRINT + LOCKED;
+
+const SIGNATURES_EXIST = 1;
+const APPEND_ONLY = 2;
+const FORM_FLAGS = SIGNATURES_EXIST + APPEND_ONLY;
 
 function toFreeFieldName(takenNames: string[]): string {
   for (let count = 1; ; count++) {

@@ -1,14 +1,9 @@
 import { basename } from 'node:path';
-import { copyToClipboard } from '@alfredo/clipboard';
-import { showDialog } from '@alfredo/dialog';
 import { toFailureMessage } from '../../common/failure-message.util';
 import { isFile } from '../../common/is-file.util';
-import { toDialogText, toMetadataText } from '../../common/metadata-text.util';
-import { DIALOG_TITLE } from '../../config/constants';
+import { toMetadataText } from '../../common/metadata-text.util';
+import { showCopyDialog } from '../system/copy-dialog.service';
 import { readMetadata } from './metadata.service';
-
-const COPY = 'Copy';
-const CLOSE = 'Close';
 
 async function showFileMetadata(path: string, name: string): Promise<string | null> {
   const file = await isFile(path);
@@ -18,13 +13,11 @@ async function showFileMetadata(path: string, name: string): Promise<string | nu
 
   const sections = await readMetadata(path);
   const fullText = toMetadataText(name, sections);
-  const message = toDialogText(fullText);
-  const reply = await showDialog({ title: DIALOG_TITLE, message, buttons: [COPY, CLOSE], defaultButton: CLOSE });
-  if (reply.button !== COPY) {
+  const copied = await showCopyDialog(fullText);
+  if (!copied) {
     return null;
   }
 
-  await copyToClipboard(fullText);
   return `Copied the metadata of ${name}`;
 }
 

@@ -1,12 +1,12 @@
 import forge from 'node-forge';
 import { X509Certificate, createPrivateKey } from 'node:crypto';
-import type { KeyObject } from 'node:crypto';
+import type { KeyObject, KeyType } from 'node:crypto';
 import { toCertificateInfo } from '../../common/certificate-info.util';
 import type { SigningIdentity } from '../../models/signature.model';
 import type { Bundle } from './bundle.service';
 
 const { asn1, pki } = forge;
-const KEY_TYPES = ['rsa', 'ec'];
+const KEY_TYPES: KeyType[] = ['rsa', 'ec'];
 
 function toDer(node: forge.asn1.Asn1): Buffer {
   const encoded = asn1.toDer(node);
@@ -63,7 +63,8 @@ export function toIdentity(bundle: Bundle): SigningIdentity | null {
   const privateKey = toPrivateKey(keyBag);
   const certificates = getBags(bundle, pki.oids['certBag']).map(toCertificate);
   const own = certificates.find((certificate) => isCertificateOf(certificate, privateKey));
-  if (!own || !KEY_TYPES.includes(privateKey.asymmetricKeyType ?? '')) {
+  const keyType = privateKey.asymmetricKeyType;
+  if (!own || !keyType || !KEY_TYPES.includes(keyType)) {
     return null;
   }
 

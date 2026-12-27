@@ -1,3 +1,13 @@
+## 1.4.0 (2026-12-27)
+
+### 🚀 Features
+
+- **file-tools:** add the `Sign PDF` and `Check Signatures` actions ([85ab9c9](https://github.com/Avivbens/alfredo/commit/85ab9c9))
+
+### ❤️ Thank You
+
+- Aviv Ben Shahar
+
 ## 1.3.0 (2026-12-19)
 
 ### 🚀 Features

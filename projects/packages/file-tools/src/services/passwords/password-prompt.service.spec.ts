@@ -174,6 +174,15 @@ describe('password-prompt.service', () => {
   });
 
   describe('promptOpenPassword', () => {
+    it('should ask for the password of a signing certificate', async () => {
+      showDialog.mockResolvedValueOnce(answer('Continue', 'correct-horse'));
+
+      const password = await promptOpenPassword('dana.pfx', null, 'sign');
+
+      expect(password).toBe('correct-horse');
+      expect(shownMessages()).toEqual(['Password for the signing certificate dana.pfx']);
+    });
+
     it('should ask once with a masked answer and name the zip', async () => {
       showDialog.mockResolvedValueOnce(answer('Decrypt', 'correct-horse'));
 

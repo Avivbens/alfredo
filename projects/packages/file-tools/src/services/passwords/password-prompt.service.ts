@@ -10,7 +10,7 @@ import type { PasswordChoice } from '../../models/password-choice.model';
 const GENERATE = 'Generate';
 export type OpenIssue = 'wrong-password' | 'owner-needed';
 type NewPasswordPurpose = 'encrypt' | 'change';
-export type OpenPurpose = 'decrypt' | 'change';
+export type OpenPurpose = 'decrypt' | 'change' | 'sign';
 
 const CANCELLED: PasswordChoice = { kind: 'cancelled' };
 
@@ -42,6 +42,7 @@ const NEW_PASSWORD_WORDING: Record<NewPasswordPurpose, PromptWording> = {
 const OPEN_WORDING: Record<OpenPurpose, OpenWording> = {
   decrypt: { intro: 'Password for', button: 'Decrypt', ownerGoal: 'decrypt it' },
   change: { intro: 'Current password for', button: 'Continue', ownerGoal: 'change its password' },
+  sign: { intro: 'Password for the signing certificate', button: 'Continue', ownerGoal: 'sign with it' },
 };
 
 function acceptAnyFormat(): null {

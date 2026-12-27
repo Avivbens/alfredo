@@ -266,6 +266,58 @@
           <false></false>
         </dict>
       </array>
+      <key>6B0E1C52-93D7-4E0B-A1F4-7C2D85E96A11</key>
+      <array>
+        <dict>
+          <key>destinationuid</key>
+          <string>B47A2F90-1D6C-4B83-8E57-0F9A3C61D712</string>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+        </dict>
+      </array>
+      <key>B47A2F90-1D6C-4B83-8E57-0F9A3C61D712</key>
+      <array>
+        <dict>
+          <key>destinationuid</key>
+          <string>479FD7F6-73AE-4FE9-A04D-6F478714AA7D</string>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+        </dict>
+      </array>
+      <key>D2C85A17-4F3E-49B6-9A70-E15B7D08C213</key>
+      <array>
+        <dict>
+          <key>destinationuid</key>
+          <string>8F16D3E4-A25B-4C79-B0D8-62E94A7F1B14</string>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+        </dict>
+      </array>
+      <key>8F16D3E4-A25B-4C79-B0D8-62E94A7F1B14</key>
+      <array>
+        <dict>
+          <key>destinationuid</key>
+          <string>479FD7F6-73AE-4FE9-A04D-6F478714AA7D</string>
+          <key>modifiers</key>
+          <integer>0</integer>
+          <key>modifiersubtext</key>
+          <string></string>
+          <key>vitoclose</key>
+          <false></false>
+        </dict>
+      </array>
     </dict>
     <key>createdby</key>
     <string>Aviv Ben Shahar</string>
@@ -738,6 +790,94 @@
         <key>version</key>
         <integer>2</integer>
       </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>acceptsfiles</key>
+          <true></true>
+          <key>acceptsmulti</key>
+          <integer>1</integer>
+          <key>acceptstext</key>
+          <false></false>
+          <key>acceptsurls</key>
+          <false></false>
+          <key>name</key>
+          <string>File Tools: Sign PDF</string>
+        </dict>
+        <key>type</key>
+        <string>alfred.workflow.trigger.universalaction</string>
+        <key>uid</key>
+        <string>6B0E1C52-93D7-4E0B-A1F4-7C2D85E96A11</string>
+        <key>version</key>
+        <integer>1</integer>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>concurrently</key>
+          <false></false>
+          <key>escaping</key>
+          <integer>102</integer>
+          <key>script</key>
+          <string>./esbuild/assets/run-node.sh esbuild/pdf-sign.js "$@"</string>
+          <key>scriptargtype</key>
+          <integer>1</integer>
+          <key>scriptfile</key>
+          <string></string>
+          <key>type</key>
+          <integer>11</integer>
+        </dict>
+        <key>type</key>
+        <string>alfred.workflow.action.script</string>
+        <key>uid</key>
+        <string>B47A2F90-1D6C-4B83-8E57-0F9A3C61D712</string>
+        <key>version</key>
+        <integer>2</integer>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>acceptsfiles</key>
+          <true></true>
+          <key>acceptsmulti</key>
+          <integer>1</integer>
+          <key>acceptstext</key>
+          <false></false>
+          <key>acceptsurls</key>
+          <false></false>
+          <key>name</key>
+          <string>File Tools: Check Signatures</string>
+        </dict>
+        <key>type</key>
+        <string>alfred.workflow.trigger.universalaction</string>
+        <key>uid</key>
+        <string>D2C85A17-4F3E-49B6-9A70-E15B7D08C213</string>
+        <key>version</key>
+        <integer>1</integer>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>concurrently</key>
+          <false></false>
+          <key>escaping</key>
+          <integer>102</integer>
+          <key>script</key>
+          <string>./esbuild/assets/run-node.sh esbuild/signatures.js "$@"</string>
+          <key>scriptargtype</key>
+          <integer>1</integer>
+          <key>scriptfile</key>
+          <string></string>
+          <key>type</key>
+          <integer>11</integer>
+        </dict>
+        <key>type</key>
+        <string>alfred.workflow.action.script</string>
+        <key>uid</key>
+        <string>8F16D3E4-A25B-4C79-B0D8-62E94A7F1B14</string>
+        <key>version</key>
+        <integer>2</integer>
+      </dict>
     </array>
     <key>readme</key>
     <string>#### Thank you for using File Tools! ✨
@@ -756,8 +896,18 @@ Select files or folders in Finder, open Alfred's action menu and choose a `File 
 - **Make Executable** - adds the execute permission to a script or a binary, as `chmod +x` does.
 - **Show Metadata** - shows the hidden data of a file: the location and camera of a photo, the author of a PDF, and the download address.
 - **Remove Metadata** - copies the files into a `Clean Files` folder, without the location, the author and the download address.
+- **Sign PDF** - signs a PDF with your certificate, and writes `&lt;name&gt; signed.pdf`. Earlier signatures stay valid.
+- **Check Signatures** - shows who signed a PDF, if the file changed after that, and if macOS trusts the issuer.
 
 Turn on `Hide file names` in the workflow settings to hide the names inside an encrypted zip too.
+
+## Signing certificate
+
+**Sign PDF** needs a certificate file, `.p12` or `.pfx`. Select it in the workflow settings.
+
+- [Actalis](https://www.actalis.com/s-mime-certificates) offers a free certificate for an email address. It proves that you control the address, not your legal name.
+- Adobe Acrobat trusts only the issuers on its own lists. With another issuer, the recipient sees that the signer is unknown, but Acrobat still shows if the file changed.
+- A free DigiCert server confirms the time of the signature. It receives a hash, never the PDF.
 
 To view the workflow codebase, click here:
 https://github.com/Avivbens/alfredo</string>
@@ -910,6 +1060,34 @@ https://github.com/Avivbens/alfredo</string>
         <key>ypos</key>
         <integer>1245</integer>
       </dict>
+      <key>6B0E1C52-93D7-4E0B-A1F4-7C2D85E96A11</key>
+      <dict>
+        <key>xpos</key>
+        <integer>75</integer>
+        <key>ypos</key>
+        <integer>1375</integer>
+      </dict>
+      <key>B47A2F90-1D6C-4B83-8E57-0F9A3C61D712</key>
+      <dict>
+        <key>xpos</key>
+        <integer>275</integer>
+        <key>ypos</key>
+        <integer>1375</integer>
+      </dict>
+      <key>D2C85A17-4F3E-49B6-9A70-E15B7D08C213</key>
+      <dict>
+        <key>xpos</key>
+        <integer>75</integer>
+        <key>ypos</key>
+        <integer>1505</integer>
+      </dict>
+      <key>8F16D3E4-A25B-4C79-B0D8-62E94A7F1B14</key>
+      <dict>
+        <key>xpos</key>
+        <integer>275</integer>
+        <key>ypos</key>
+        <integer>1505</integer>
+      </dict>
     </dict>
     <key>userconfigurationconfig</key>
     <array>
@@ -931,6 +1109,46 @@ https://github.com/Avivbens/alfredo</string>
         <string>checkbox</string>
         <key>variable</key>
         <string>hide_file_names</string>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>default</key>
+          <string></string>
+          <key>filtermode</key>
+          <integer>2</integer>
+          <key>placeholder</key>
+          <string></string>
+          <key>required</key>
+          <false></false>
+        </dict>
+        <key>description</key>
+        <string>The .p12 or .pfx file that Sign PDF signs with. The workflow asks for its password each time and never saves it.</string>
+        <key>label</key>
+        <string>Signing certificate</string>
+        <key>type</key>
+        <string>filepicker</string>
+        <key>variable</key>
+        <string>signing_certificate</string>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
+          <key>default</key>
+          <true></true>
+          <key>required</key>
+          <false></false>
+          <key>text</key>
+          <string>Ask the issuer if a certificate was revoked</string>
+        </dict>
+        <key>description</key>
+        <string>Check Signatures contacts the issuer online, only when macOS trusts it. The issuer learns that somebody checked the certificate, and never receives the PDF.</string>
+        <key>label</key>
+        <string>Revocation check</string>
+        <key>type</key>
+        <string>checkbox</string>
+        <key>variable</key>
+        <string>check_revocation</string>
       </dict>
     </array>
     <key>version</key>

@@ -3,6 +3,7 @@ export const ARCHIVE_NAME = 'Archive.zip';
 export const CONTENTS_NAME = 'Contents.zip';
 export const DECRYPTED_SUFFIX = 'decrypted';
 export const ENCRYPTED_SUFFIX = 'encrypted';
+export const SIGNED_SUFFIX = 'signed';
 export const NEW_PASSWORD_SUFFIX = 'new password';
 export const CLEAN_FOLDER_NAME = 'Clean Files';
 /** A macOS dialog grows past the screen with a long message, so the dialog shows the first lines and Copy gives all */
@@ -23,3 +24,17 @@ export const SKIPPED_NAMES = ['.DS_Store'];
 
 /** 256 MiB under 4 GiB: deflate grows incompressible data slightly, and a non-ZIP64 entry that crosses 4 GiB fails at the end */
 export const ZIP64_THRESHOLD = 0xf0000000;
+
+/** The full path, so another `security` on PATH cannot vouch for a certificate in its place */
+export const SECURITY_BIN = '/usr/bin/security';
+
+/** Free and public. Plain HTTP is the only address DigiCert offers: the reply is signed, and the request holds only a hash */
+export const TIMESTAMP_URL = 'http://timestamp.digicert.com';
+
+/** A PDF reserves the space before the signature exists. A signature with its certificates and a timestamp takes about 8 KB */
+export const SIGNATURE_SIZE = 16_384;
+
+/** The names that OpenSSL and WebCrypto give to the same curves */
+export const CURVES: Record<string, string> = { prime256v1: 'P-256', secp384r1: 'P-384', secp521r1: 'P-521' };
+
+export const TIMESTAMP_ATTRIBUTE = '1.2.840.113549.1.9.16.2.14';

@@ -35,6 +35,8 @@ const ACTIONS = [
   { name: 'File Tools: Encrypt PDF', script: 'pdf-lock' },
   { name: 'File Tools: Decrypt PDF', script: 'pdf-unlock' },
   { name: 'File Tools: Change Password', script: 'change-password' },
+  { name: 'File Tools: Sign PDF', script: 'pdf-sign' },
+  { name: 'File Tools: Check Signatures', script: 'signatures' },
 ];
 
 function findTrigger(workflow: Workflow, name: string): WorkflowObject | undefined {
@@ -108,12 +110,36 @@ describe('info.plist', () => {
     const workflow = await loadWorkflow();
     const settings = workflow.userconfigurationconfig ?? [];
 
-    expect(settings).toHaveLength(1);
+    expect(settings).toHaveLength(3);
     expect(settings[0]).toMatchObject({
       type: 'checkbox',
       variable: 'hide_file_names',
       label: 'Hide file names',
       config: { default: false },
+    });
+  });
+
+  it('should offer the signing certificate as an optional file, since only Sign PDF needs it', async () => {
+    const workflow = await loadWorkflow();
+    const settings = workflow.userconfigurationconfig ?? [];
+
+    expect(settings[1]).toMatchObject({
+      type: 'filepicker',
+      variable: 'signing_certificate',
+      label: 'Signing certificate',
+      config: { default: '', filtermode: 2, required: false },
+    });
+  });
+
+  it('should offer the revocation check as a setting that starts on', async () => {
+    const workflow = await loadWorkflow();
+    const settings = workflow.userconfigurationconfig ?? [];
+
+    expect(settings[2]).toMatchObject({
+      type: 'checkbox',
+      variable: 'check_revocation',
+      label: 'Revocation check',
+      config: { default: true },
     });
   });
 

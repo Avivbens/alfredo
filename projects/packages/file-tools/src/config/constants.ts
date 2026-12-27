@@ -32,7 +32,7 @@ export const SECURITY_BIN = '/usr/bin/security';
 export const TIMESTAMP_URL = 'http://timestamp.digicert.com';
 
 /** A PDF reserves the space before the signature exists. A signature with its certificates and a timestamp takes about 8 KB */
-export const SIGNATURE_SIZE = 16_384;
+export const SIGNATURE_SIZE_BYTES = 16 * 1024;
 
 /** The names that OpenSSL and WebCrypto give to the same curves */
 export const CURVES: Record<string, string> = { prime256v1: 'P-256', secp384r1: 'P-384', secp521r1: 'P-521' };

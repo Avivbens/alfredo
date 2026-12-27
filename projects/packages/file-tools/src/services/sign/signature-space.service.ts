@@ -1,11 +1,11 @@
 import { PDFArray, PDFHexString, PDFName, PDFNumber, PDFString } from '@cantoo/pdf-lib';
 import type { PDFDocument, PDFPage, PDFRef } from '@cantoo/pdf-lib';
-import { SIGNATURE_SIZE } from '../../config/constants';
+import { SIGNATURE_SIZE_BYTES } from '../../config/constants';
 import type { SigningIdentity } from '../../models/signature.model';
 import { createCms } from '../cms/create-cms.service';
 import { readTopFieldNames } from '../signature-check/signature-fields.service';
 
-const EMPTY_CONTENTS = '0'.repeat(SIGNATURE_SIZE * 2);
+const EMPTY_CONTENTS = '0'.repeat(SIGNATURE_SIZE_BYTES * 2);
 /** As wide as the largest offset, so the real numbers fit in its place */
 const EMPTY_OFFSET = 9_999_999_999;
 const EMPTY_RANGE = `${EMPTY_OFFSET} ${EMPTY_OFFSET} ${EMPTY_OFFSET}`;
@@ -77,7 +77,7 @@ export async function fillSignature(bytes: Buffer, sourceLength: number, identit
 
   const data = Buffer.concat([bytes.subarray(0, gapStart), bytes.subarray(gapEnd)]);
   const { cms, timestamped } = await createCms(data, identity);
-  if (cms.length > SIGNATURE_SIZE) {
+  if (cms.length > SIGNATURE_SIZE_BYTES) {
     throw new Error('the certificate is too large');
   }
 

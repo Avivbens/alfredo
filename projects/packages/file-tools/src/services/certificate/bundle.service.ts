@@ -42,25 +42,25 @@ function decryptBundle(parsed: forge.asn1.Asn1, password: string): Decryption {
 }
 
 /**
- * A bundle can check its password in one text encoding and encrypt with another, and forge uses one for both.
- * The second try therefore uses UTF-8 and leaves out the check, which also opens a bundle whose check forge cannot read.
+ * Old bundles encrypt with a UTF-16 password and new ones with UTF-8, and forge does only the first correctly.
+ * The UTF-8 try leaves out the integrity check, because forge cannot read every type of it.
  */
 export function openBundle(parsed: forge.asn1.Asn1, password: string): BundleOpening {
-  const first = decryptBundle(parsed, password);
-  if (first.kind === 'decrypted') {
-    return first;
+  const normalTry = decryptBundle(parsed, password);
+  if (normalTry.kind === 'decrypted') {
+    return normalTry;
   }
 
-  if (first.message.includes('Invalid password')) {
+  if (normalTry.message.includes('Invalid password')) {
     return { kind: 'wrong-password' };
   }
 
   const unchecked = withoutIntegrityCheck(parsed);
   const encodedPassword = forge.util.encodeUtf8(password);
-  const second = decryptBundle(unchecked, encodedPassword);
-  const passwordIsRight = hasIntegrityCheck(parsed) && !first.message.includes('unsupported MAC');
-  if (second.kind === 'decrypted' || passwordIsRight || UNREADABLE_BUNDLE.test(second.message)) {
-    return second;
+  const utf8Try = decryptBundle(unchecked, encodedPassword);
+  const passwordIsRight = hasIntegrityCheck(parsed) && !normalTry.message.includes('unsupported MAC');
+  if (utf8Try.kind === 'decrypted' || passwordIsRight || UNREADABLE_BUNDLE.test(utf8Try.message)) {
+    return utf8Try;
   }
 
   return { kind: 'wrong-password' };

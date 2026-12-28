@@ -6,18 +6,44 @@ import { ActiveMode, AlternateMode, NOISE_CANCELLATION, activeModeSchema } from 
 
 /**
  * Listening Mode rows are ordered `[Off] Transparency [Adaptive] Noise Cancellation`,
- * so Noise Cancellation is always the last row and the rest are addressed relative to
- * it. `mode_count` is 4 only on devices that expose an explicit `Off` row.
+ * so each mode is a position counted back from the last row. `mode_count` is 4 only on
+ * devices that expose an explicit `Off` row - otherwise `Off` resolves to 0, meaning absent.
  */
 const ALTERNATE_ROW_EXPRESSIONS: Record<AlternateMode, string> = {
-  [AlternateMode.ADAPTIVE]: 'nc_index - 1',
-  [AlternateMode.TRANSPARENCY]: 'lm_start + (mode_count - 3)',
-  [AlternateMode.OFF]: 'lm_start',
+  [AlternateMode.ADAPTIVE]: 'mode_count - 1',
+  [AlternateMode.TRANSPARENCY]: 'mode_count - 2',
+  [AlternateMode.OFF]: 'mode_count - 3',
 };
 
 export function buildToggleScript(alternateMode: AlternateMode, controlCenter: ControlCenter): string {
   return `
 ${controlCenter.handlers}
+
+-- Control Center exposes no title or description for these rows, so structure is the
+-- only stable anchor: sub-section headings of the expanded output device carry its
+-- AXIdentifier, and Listening Mode is the first such section holding 3-4 checkboxes.
+-- Adaptive puts a slider between its row and the next one, so a section ends only at a heading.
+on listeningModeRows(sa)
+    tell application "System Events"
+        set section_rows to {}
+        set in_device_section to false
+        repeat with i from 1 to (count of UI elements of sa)
+            set row_role to role of UI element i of sa
+            if row_role is "AXHeading" then
+                if (count of section_rows) is in {3, 4} then return section_rows
+                set section_rows to {}
+                set in_device_section to false
+                try
+                    set in_device_section to (value of attribute "AXIdentifier" of UI element i of sa) starts with "sound-device-"
+                end try
+            else if in_device_section and row_role is "AXCheckBox" then
+                set end of section_rows to i
+            end if
+        end repeat
+        if (count of section_rows) is in {3, 4} then return section_rows
+    end tell
+    return {}
+end listeningModeRows
 
 tell application "System Events"
     tell application process "ControlCenter"
@@ -56,66 +82,37 @@ tell application "System Events"
         set active_mode to ""
         try
             set sa to a reference to scroll area 1 of group 1 of window 1
-            set el_count to count of UI elements of sa
+            set mode_rows to my listeningModeRows(sa)
+            set mode_count to count of mode_rows
+            if mode_count is 0 then error "no Listening Mode section found - make sure your headphones are the selected output device"
 
-            -- Control Center exposes no title or description for these rows, so structure is the
-            -- only stable anchor: sub-section headings of the expanded output device carry its
-            -- AXIdentifier, and Listening Mode is the first such section holding 3-4 checkboxes.
-            -- Absolute checkbox indexes are unusable - they shift with the number of output
-            -- devices listed and with whether the device offers an "Off" mode.
-            set lm_start to 0
-            set mode_count to 0
-            repeat with i from 1 to el_count
-                set is_device_heading to false
-                try
-                    if (role of UI element i of sa) is "AXHeading" then
-                        if (value of attribute "AXIdentifier" of UI element i of sa) is not missing value then
-                            set is_device_heading to true
-                        end if
-                    end if
-                end try
-
-                if is_device_heading then
-                    set run_length to 0
-                    repeat with j from (i + 1) to el_count
-                        set is_checkbox to false
-                        try
-                            if (role of UI element j of sa) is "AXCheckBox" then set is_checkbox to true
-                        end try
-                        if is_checkbox then
-                            set run_length to run_length + 1
-                        else
-                            exit repeat
-                        end if
-                    end repeat
-
-                    if run_length >= 3 and run_length <= 4 then
-                        set lm_start to i + 1
-                        set mode_count to run_length
-                        exit repeat
-                    end if
-                end if
-            end repeat
-
-            if lm_start is 0 then error "no Listening Mode section found - make sure your headphones are the selected output device"
-
-            set nc_index to lm_start + mode_count - 1
-            set alt_index to ${ALTERNATE_ROW_EXPRESSIONS[alternateMode]}
-            if alt_index is nc_index or alt_index < lm_start then error "the ${alternateMode} mode is not available on this device"
+            set alt_position to ${ALTERNATE_ROW_EXPRESSIONS[alternateMode]}
+            if alt_position < 1 then error "the ${alternateMode} mode is not available on this device"
 
             -- keyed off Noise Cancellation itself, so the toggle is symmetric from any starting mode
-            if (value of UI element nc_index of sa) is 1 then
-                set target_index to alt_index
+            if (value of UI element (item mode_count of mode_rows) of sa) is 1 then
+                set target_position to alt_position
                 set active_mode to "${alternateMode}"
             else
-                set target_index to nc_index
+                set target_position to mode_count
                 set active_mode to "${NOISE_CANCELLATION}"
             end if
 
-            click UI element target_index of sa
-            delay 0.25
+            click UI element (item target_position of mode_rows) of sa
 
-            if (value of UI element target_index of sa) is not 1 then error "clicking the listening mode row had no effect"
+            -- the Adaptive slider comes and goes with the mode and shifts the rows, so find them again
+            set mode_applied to false
+            repeat 20 times
+                delay 0.1
+                try
+                    set mode_rows to my listeningModeRows(sa)
+                    if (value of UI element (item target_position of mode_rows) of sa) is 1 then
+                        set mode_applied to true
+                        exit repeat
+                    end if
+                end try
+            end repeat
+            if not mode_applied then error "clicking the listening mode row had no effect"
         on error errMsg
             set err_text to errMsg
         end try

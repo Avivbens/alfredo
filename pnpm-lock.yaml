@@ -364,6 +364,12 @@ importers:
 
   projects/libs/command-injection: {}
 
+  projects/libs/control-center:
+    dependencies:
+      '@alfredo/macos-version':
+        specifier: workspace:*
+        version: link:../macos-version
+
   projects/libs/dialog:
     dependencies:
       '@alfredo/run-applescript':
@@ -373,6 +379,8 @@ importers:
   projects/libs/git-worktrees: {}
 
   projects/libs/llm: {}
+
+  projects/libs/macos-version: {}
 
   projects/libs/run-applescript: {}
 

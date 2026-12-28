@@ -1,41 +1,31 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { $ } from 'zurk';
+import { CONTROL_CENTER_MENU_ITEM, type ControlCenter, getControlCenter } from '@alfredo/control-center';
 import { CONTROL_CENTER_ATTEMPTS, CONTROL_CENTER_RETRY_DELAY_MS } from '../config/constants';
 import { type JoinOutcome, JoinOutcomeSchema } from '../models/join-outcome.schema';
 
 /**
  * Core WLAN - and so `networksetup` - can no longer join a saved network with its stored password,
  * so this presses the network's row in Control Center's Wi-Fi module, exactly like a click would.
- * Elements are matched by AXIdentifier, which unlike labels is not localized, and the SSID
- * arrives as `argv` so it is never spliced into the script.
+ * The SSID arrives as `argv` so it is never spliced into the script.
  */
-const JOIN_NETWORK_SCRIPT = `
-on findByIdentifier(parent_element, wanted_value)
-    tell application "System Events"
-        repeat with candidate in (UI elements of parent_element)
-            try
-                if (value of attribute "AXIdentifier" of candidate) is wanted_value then return contents of candidate
-            end try
-        end repeat
-    end tell
-    return missing value
-end findByIdentifier
+const buildJoinScript = ({ handlers, modules }: ControlCenter) =>
+  `
+${handlers}
 
 on run argv
     set network_id to "wifi-network-" & (item 1 of argv)
 
     tell application "System Events"
         tell application process "ControlCenter"
-            set cc_item to my findByIdentifier(menu bar 1, "com.apple.menuextra.controlcenter")
-            if cc_item is missing value then error "Control Center is missing from the menu bar"
-
             -- a panel left over from a previous run may still be closing, and clicking now would reopen it
             repeat 20 times
                 if (count of windows) is 0 then exit repeat
                 delay 0.1
             end repeat
+            my closePanel("${CONTROL_CENTER_MENU_ITEM}")
 
-            click cc_item
+            if not (my pressMenuBarItem("${CONTROL_CENTER_MENU_ITEM}")) then error "Control Center is missing from the menu bar"
             repeat 30 times
                 if (count of windows) > 0 then exit repeat
                 delay 0.1
@@ -47,13 +37,13 @@ on run argv
             set err_number to 0
             try
                 set cc_panel to group 1 of window 1
-                set wifi_module to my findByIdentifier(cc_panel, "controlcenter-wifi")
-                if wifi_module is missing value then error "the Wi-Fi module is missing from Control Center"
-                perform action "AXPress" of wifi_module
+                if not (my openModule(cc_panel, "${modules.wifi}")) then error "the Wi-Fi module is missing from Control Center"
 
                 -- saved networks in range are listed above the collapsed Other Networks, and keep appearing while the list is open
                 set network_row to missing value
-                repeat 40 times
+                -- a time limit and not a pass count, since reading a long list can take most of a second
+                set search_deadline to (current date) + 6
+                repeat while (current date) < search_deadline
                     try
                         set network_row to my findByIdentifier(scroll area 1 of cc_panel, network_id)
                         if network_row is not missing value then exit repeat
@@ -72,13 +62,7 @@ on run argv
                 set err_number to errNum
             end try
 
-            -- clicking the menu bar item from the Wi-Fi view does not close the panel, but Escape does
-            if (count of windows) > 0 then key code 53
-            repeat 10 times
-                if (count of windows) is 0 then exit repeat
-                delay 0.1
-            end repeat
-            if (count of windows) > 0 then click cc_item
+            my closePanel("${CONTROL_CENTER_MENU_ITEM}")
 
             if err_text is not "" then error err_text number err_number
             return outcome
@@ -96,11 +80,12 @@ function scriptErrorOf(stderr: string): string {
 }
 
 export async function joinNetwork(ssid: string): Promise<JoinOutcome> {
+  const script = buildJoinScript(await getControlCenter());
   let lastError: unknown;
 
   for (let attempt = 1; attempt <= CONTROL_CENTER_ATTEMPTS; attempt++) {
     /** `--` ends osascript's options, or a broadcast SSID starting with `-e` would be read as more script. */
-    const result = await $({ nothrow: true })`osascript -e ${JOIN_NETWORK_SCRIPT} -- ${ssid}`;
+    const result = await $({ nothrow: true })`osascript -e ${script} -- ${ssid}`;
     if (result.status === 0) {
       return JoinOutcomeSchema.parse(result.stdout.trim());
     }

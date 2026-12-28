@@ -2,6 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { joinNetwork } from './control-center.service';
 
 const { zurkTemplateLiteralFn } = vi.hoisted(() => ({ zurkTemplateLiteralFn: vi.fn() }));
+vi.mock('@alfredo/control-center', () => ({
+  CONTROL_CENTER_MENU_ITEM: 'control-center-item',
+  getControlCenter: async () => ({ handlers: '', modules: { wifi: 'wifi-module' } }),
+}));
 vi.mock('zurk', () => ({ $: vi.fn(() => zurkTemplateLiteralFn) }));
 vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn() }));
 

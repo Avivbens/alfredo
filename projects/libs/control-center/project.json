@@ -1,0 +1,11 @@
+{
+  "name": "control-center",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "projects/libs/control-center/src",
+  "projectType": "library",
+  "tags": ["os:macos", "lib:util"],
+  "targets": {
+    "test": {},
+    "lint": {}
+  }
+}

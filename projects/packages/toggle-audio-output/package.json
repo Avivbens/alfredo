@@ -18,6 +18,7 @@
     "email": "avivbens87@gmail.com"
   },
   "dependencies": {
+    "@alfredo/control-center": "workspace:*",
     "@alfredo/updater": "workspace:*"
   }
 }

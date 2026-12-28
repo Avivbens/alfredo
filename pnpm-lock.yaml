@@ -508,6 +508,9 @@ importers:
 
   projects/packages/switch-wifi:
     dependencies:
+      '@alfredo/control-center':
+        specifier: workspace:*
+        version: link:../../libs/control-center
       '@alfredo/updater':
         specifier: workspace:*
         version: link:../../libs/updater

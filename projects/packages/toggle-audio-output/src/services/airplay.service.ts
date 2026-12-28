@@ -62,16 +62,21 @@ const buildSelectScript = ({ handlers, modules }: ControlCenter) =>
   `
 ${handlers}
 
-on findByRole(parent_element, wanted_value)
+-- a device with its own settings has a disclosure triangle too, which carries the device's identifier
+on findMoreDevicesButton(device_list)
     tell application "System Events"
-        repeat with candidate in (UI elements of parent_element)
-            try
-                if (role of candidate) is wanted_value then return contents of candidate
-            end try
+        repeat with candidate in (UI elements of device_list)
+            if (role of candidate) is "AXDisclosureTriangle" then
+                set triangle_id to ""
+                try
+                    set triangle_id to (value of attribute "AXIdentifier" of candidate) as text
+                end try
+                if triangle_id does not start with "sound-device-" then return contents of candidate
+            end if
         end repeat
     end tell
     return missing value
-end findByRole
+end findMoreDevicesButton
 
 on run argv
     set device_id to "sound-device-" & (item 1 of argv)
@@ -109,7 +114,7 @@ on run argv
                         if device_row is not missing value then exit repeat
 
                         if not list_expanded then
-                            set more_button to my findByRole(device_list, "AXDisclosureTriangle")
+                            set more_button to my findMoreDevicesButton(device_list)
                             if more_button is not missing value then
                                 if (value of more_button) is 0 then perform action "AXPress" of more_button
                                 set list_expanded to true

@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
+import { type ControlCenter, getControlCenter } from '@alfredo/control-center';
 import { runAppleScript } from '@alfredo/run-applescript';
-import { RETRY_DELAY_MS, SOUND_MENU_LABEL, TOGGLE_ATTEMPTS } from '../config/constants';
+import { RETRY_DELAY_MS, SOUND_MENU_IDENTIFIER, TOGGLE_ATTEMPTS } from '../config/constants';
 import { ActiveMode, AlternateMode, NOISE_CANCELLATION, activeModeSchema } from '../models/alternate-mode.model';
 
 /**
@@ -14,27 +15,21 @@ const ALTERNATE_ROW_EXPRESSIONS: Record<AlternateMode, string> = {
   [AlternateMode.OFF]: 'lm_start',
 };
 
-export function buildToggleScript(alternateMode: AlternateMode, soundMenuLabel: string = SOUND_MENU_LABEL): string {
+export function buildToggleScript(alternateMode: AlternateMode, controlCenter: ControlCenter): string {
   return `
+${controlCenter.handlers}
+
 tell application "System Events"
     tell application process "ControlCenter"
-        set sound_item to a reference to (first UI element of menu bar 1 whose description starts with "${soundMenuLabel}")
-
         -- a menu left over from a previous run may still be closing, and clicking the
         -- menu bar item while it lingers reopens it instead of opening it fresh
         repeat 10 times
             if (count of windows) is 0 then exit repeat
             delay 0.1
         end repeat
-        if (count of windows) > 0 then
-            click sound_item
-            repeat 20 times
-                if (count of windows) is 0 then exit repeat
-                delay 0.1
-            end repeat
-        end if
+        my closePanel("${SOUND_MENU_IDENTIFIER}")
 
-        click sound_item
+        if not (my pressMenuBarItem("${SOUND_MENU_IDENTIFIER}")) then error "Sound is missing from the menu bar - add it in System Settings, under Menu Bar"
         set menu_open to false
         repeat 25 times
             if (count of windows) > 0 then
@@ -43,7 +38,7 @@ tell application "System Events"
             end if
             delay 0.1
         end repeat
-        if not menu_open then error "could not open the ${soundMenuLabel} menu"
+        if not menu_open then error "could not open the Sound menu"
 
         -- the window appears before its rows finish rendering, so wait for a stable count
         set prev_count to -1
@@ -125,7 +120,7 @@ tell application "System Events"
             set err_text to errMsg
         end try
 
-        if (count of windows) > 0 then click sound_item
+        my closePanel("${SOUND_MENU_IDENTIFIER}")
         if err_text is not "" then error err_text
 
         return active_mode
@@ -135,7 +130,7 @@ end tell
 }
 
 export async function toggleListeningMode(alternateMode: AlternateMode): Promise<ActiveMode> {
-  const script = buildToggleScript(alternateMode);
+  const script = buildToggleScript(alternateMode, await getControlCenter());
   let lastError: unknown;
 
   for (let attempt = 1; attempt <= TOGGLE_ATTEMPTS; attempt++) {

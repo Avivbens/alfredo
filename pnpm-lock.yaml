@@ -469,6 +469,9 @@ importers:
 
   projects/packages/noise-cancellation:
     dependencies:
+      '@alfredo/control-center':
+        specifier: workspace:*
+        version: link:../../libs/control-center
       '@alfredo/run-applescript':
         specifier: workspace:*
         version: link:../../libs/run-applescript

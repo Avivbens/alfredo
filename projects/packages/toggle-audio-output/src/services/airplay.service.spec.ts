@@ -2,6 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { discoverAirPlayReceivers, streamToAirPlay } from './airplay.service';
 
 const { zurkTemplateLiteralFn } = vi.hoisted(() => ({ zurkTemplateLiteralFn: vi.fn() }));
+vi.mock('@alfredo/control-center', () => ({
+  CONTROL_CENTER_MENU_ITEM: 'control-center-item',
+  getControlCenter: async () => ({ handlers: '', modules: { sound: 'sound-module' } }),
+}));
 vi.mock('zurk', () => ({ $: vi.fn(() => zurkTemplateLiteralFn) }));
 vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn() }));
 

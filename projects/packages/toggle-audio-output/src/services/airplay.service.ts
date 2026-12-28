@@ -1,5 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { $ } from 'zurk';
+import { CONTROL_CENTER_MENU_ITEM, type ControlCenter, getControlCenter } from '@alfredo/control-center';
 import { AIRPLAY_BROWSE_MS, AIRPLAY_SELECT_ATTEMPTS, AIRPLAY_SELECT_RETRY_DELAY_MS } from '../config/constants';
 
 /**
@@ -55,20 +56,11 @@ export async function discoverAirPlayReceivers(): Promise<string[]> {
 
 /**
  * No API can pick an AirPlay receiver on macOS, so this presses its row in Control Center's
- * Sound module. Elements are matched by AXIdentifier, which unlike labels is not localized,
- * and the receiver arrives as `argv` so its name is never spliced into the script.
+ * Sound module. The receiver arrives as `argv` so its name is never spliced into the script.
  */
-const SELECT_RECEIVER_SCRIPT = `
-on findByIdentifier(parent_element, wanted_value)
-    tell application "System Events"
-        repeat with candidate in (UI elements of parent_element)
-            try
-                if (value of attribute "AXIdentifier" of candidate) is wanted_value then return contents of candidate
-            end try
-        end repeat
-    end tell
-    return missing value
-end findByIdentifier
+const buildSelectScript = ({ handlers, modules }: ControlCenter) =>
+  `
+${handlers}
 
 on findByRole(parent_element, wanted_value)
     tell application "System Events"
@@ -86,16 +78,14 @@ on run argv
 
     tell application "System Events"
         tell application process "ControlCenter"
-            set cc_item to my findByIdentifier(menu bar 1, "com.apple.menuextra.controlcenter")
-            if cc_item is missing value then error "Control Center is missing from the menu bar"
-
             -- a panel left over from a previous run may still be closing, and clicking now would reopen it
             repeat 20 times
                 if (count of windows) is 0 then exit repeat
                 delay 0.1
             end repeat
+            my closePanel("${CONTROL_CENTER_MENU_ITEM}")
 
-            click cc_item
+            if not (my pressMenuBarItem("${CONTROL_CENTER_MENU_ITEM}")) then error "Control Center is missing from the menu bar"
             repeat 30 times
                 if (count of windows) > 0 then exit repeat
                 delay 0.1
@@ -105,14 +95,14 @@ on run argv
             set err_text to ""
             try
                 set cc_panel to group 1 of window 1
-                set sound_module to my findByIdentifier(cc_panel, "controlcenter-volume")
-                if sound_module is missing value then error "the Sound module is missing from Control Center"
-                perform action "AXPress" of sound_module
+                if not (my openModule(cc_panel, "${modules.sound}")) then error "the Sound module is missing from Control Center"
 
                 -- receivers are discovered while the list is open, and the extra ones sit behind a disclosure triangle
                 set device_row to missing value
                 set list_expanded to false
-                repeat 40 times
+                -- a time limit and not a pass count, since reading a long list can take most of a second
+                set search_deadline to (current date) + 6
+                repeat while (current date) < search_deadline
                     try
                         set device_list to scroll area 1 of cc_panel
                         set device_row to my findByIdentifier(device_list, device_id)
@@ -135,13 +125,7 @@ on run argv
                 set err_text to errMsg
             end try
 
-            -- clicking the menu bar item from the Sound view does not close the panel, but Escape does
-            if (count of windows) > 0 then key code 53
-            repeat 10 times
-                if (count of windows) is 0 then exit repeat
-                delay 0.1
-            end repeat
-            if (count of windows) > 0 then click cc_item
+            my closePanel("${CONTROL_CENTER_MENU_ITEM}")
 
             if err_text is not "" then error err_text
         end tell
@@ -150,11 +134,12 @@ end run
 `.trim();
 
 export async function streamToAirPlay(receiver: string): Promise<void> {
+  const script = buildSelectScript(await getControlCenter());
   let lastError: unknown;
 
   for (let attempt = 1; attempt <= AIRPLAY_SELECT_ATTEMPTS; attempt++) {
     /** `--` ends osascript's options, or an advertised name starting with `-e` would be read as more script. */
-    const result = await $({ nothrow: true })`osascript -e ${SELECT_RECEIVER_SCRIPT} -- ${receiver}`;
+    const result = await $({ nothrow: true })`osascript -e ${script} -- ${receiver}`;
     if (result.status === 0) {
       return;
     }

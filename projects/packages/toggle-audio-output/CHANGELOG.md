@@ -1,3 +1,14 @@
+## 1.4.0 (2026-12-31)
+
+### 🩹 Fixes
+
+- **toggle-audio-output:** open the hidden devices when headphones are selected ([f6a5fc9](https://github.com/Avivbens/alfredo/commit/f6a5fc9))
+- **toggle-audio-output:** support macOS 27 ([ba7480b](https://github.com/Avivbens/alfredo/commit/ba7480b))
+
+### ❤️ Thank You
+
+- Aviv Ben Shahar
+
 ## 1.3.2 (2026-11-08)
 
 ### 🩹 Fixes

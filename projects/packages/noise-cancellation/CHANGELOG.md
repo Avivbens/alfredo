@@ -1,3 +1,14 @@
+## 1.3.0 (2026-12-31)
+
+### 🩹 Fixes
+
+- **noise-cancellation:** find the listening modes while Adaptive is on ([71157c7](https://github.com/Avivbens/alfredo/commit/71157c7))
+- **noise-cancellation:** support macOS 27 ([d7d3e6b](https://github.com/Avivbens/alfredo/commit/d7d3e6b))
+
+### ❤️ Thank You
+
+- Aviv Ben Shahar
+
 ## 1.2.2 (2026-11-08)
 
 This was a version bump only for noise-cancellation to align it with other projects, there were no code changes.

@@ -1,3 +1,13 @@
+## 1.2.0 (2026-12-31)
+
+### 🩹 Fixes
+
+- **switch-wifi:** support macOS 27 ([ab038fe](https://github.com/Avivbens/alfredo/commit/ab038fe))
+
+### ❤️ Thank You
+
+- Aviv Ben Shahar
+
 ## 1.1.2 (2026-11-08)
 
 ### 🩹 Fixes

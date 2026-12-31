@@ -6,12 +6,16 @@ import {
   PULL_REQUESTS_QUERY,
   PULL_REQUESTS_QUERY_PLAIN,
 } from '../../common/pull-requests.query';
+import type { GhCredential } from '../../models/gh-auth-status.schema';
 import type { PrIssue, PullRequest } from '../../models/pull-request.schema';
 import { pullRequestSchema } from '../../models/pull-request.schema';
+import { loadGhCredentials } from '../system/gh-accounts.service';
 import { runGh } from '../system/gh.service';
 import { resolveTool } from '../system/tools.service';
 
 type PullRequestResult = { prs: PullRequest[]; issues: PrIssue[] };
+
+type AccountSearch = { mine: PullRequest[]; review: PullRequest[]; assigned: PullRequest[]; issues: PrIssue[] };
 
 const ghPullRequestSchema = pullRequestSchema.omit({ nameWithOwner: true, source: true, stack: true });
 
@@ -41,13 +45,28 @@ const lookupResponseSchema = z.object({
   data: z.object({ repository: z.object({ pullRequest: nodeSchema.passthrough() }) }),
 });
 
-function toIssue(error: unknown): PrIssue {
-  const stderr = error instanceof Error && 'stderr' in error ? String(error.stderr).trim() : '';
+function toStderr(error: unknown): string {
+  if (error instanceof Error && 'stderr' in error) {
+    return String(error.stderr).trim();
+  }
+
+  return '';
+}
+
+/** A named account is logged in already, so its failure names the account and does not ask for `gh auth login`. */
+function toIssue(error: unknown, login?: string): PrIssue {
+  const stderr = toStderr(error);
+  const message = error instanceof Error ? error.message : String(error);
+  const reason = stderr || message;
+  if (login) {
+    return { kind: 'failed', reason: `${login}: ${reason}` };
+  }
+
   if (stderr.includes('gh auth login')) {
     return { kind: 'gh-unauthenticated' };
   }
 
-  return { kind: 'failed', reason: stderr || (error instanceof Error ? error.message : String(error)) };
+  return { kind: 'failed', reason };
 }
 
 function toPullRequest(node: z.infer<typeof nodeSchema>, source: PullRequest['source']): PullRequest {
@@ -96,15 +115,11 @@ async function runWithFallback<T>(request: (plain: boolean) => Promise<T>): Prom
   }
 }
 
-export async function loadPullRequests(): Promise<PullRequestResult> {
-  const gh = await resolveTool('gh');
-  if (!gh) {
-    return { prs: [], issues: [{ kind: 'gh-missing' }] };
-  }
+async function searchAs(gh: string, { login, token }: GhCredential): Promise<AccountSearch> {
   try {
     const { data } = await runWithFallback(async (plain) => {
       const query = plain ? PULL_REQUESTS_QUERY_PLAIN : PULL_REQUESTS_QUERY;
-      const output = await runGh(gh, ['api', 'graphql', '-f', `query=${query}`]);
+      const output = await runGh(gh, ['api', 'graphql', '-f', `query=${query}`], token);
 
       return graphqlResponseSchema.parse(JSON.parse(output));
     });
@@ -112,25 +127,42 @@ export async function loadPullRequests(): Promise<PullRequestResult> {
     const review = toPullRequests(data.review.nodes, 'review');
     const assigned = toPullRequests(data.assigned.nodes, 'assigned');
 
-    return { prs: [...mine, ...review, ...assigned], issues: [] };
+    return { mine, review, assigned, issues: [] };
   } catch (error) {
-    const issue = toIssue(error);
+    const issue = toIssue(error, login);
 
-    return { prs: [], issues: [issue] };
+    return { mine: [], review: [], assigned: [], issues: [issue] };
   }
 }
 
-export async function lookupPullRequest(ref: PrRef): Promise<PullRequestResult> {
+/** The PRs of all accounts go first, then all review requests, the same order as for one account. */
+function toPullRequestResult(searches: AccountSearch[]): PullRequestResult {
+  const mine = searches.flatMap((search) => search.mine);
+  const review = searches.flatMap((search) => search.review);
+  const assigned = searches.flatMap((search) => search.assigned);
+  const issues = searches.flatMap((search) => search.issues);
+
+  return { prs: [...mine, ...review, ...assigned], issues };
+}
+
+export async function loadPullRequests(allAccounts: boolean): Promise<PullRequestResult> {
   const gh = await resolveTool('gh');
   if (!gh) {
     return { prs: [], issues: [{ kind: 'gh-missing' }] };
   }
+  const credentials = await loadGhCredentials(gh, allAccounts);
+  const searches = await Promise.all(credentials.map((credential) => searchAs(gh, credential)));
+
+  return toPullRequestResult(searches);
+}
+
+async function lookupAs(gh: string, ref: PrRef, { login, token }: GhCredential): Promise<PullRequestResult> {
   const [owner = '', name = ''] = ref.nameWithOwner.split('/');
   try {
     const { data } = await runWithFallback(async (plain) => {
       const query = plain ? LOOKUP_QUERY_PLAIN : LOOKUP_QUERY;
       const args = ['api', 'graphql', '-f', `query=${query}`, '-f', `owner=${owner}`, '-f', `name=${name}`];
-      const output = await runGh(gh, [...args, '-F', `number=${ref.number}`]);
+      const output = await runGh(gh, [...args, '-F', `number=${ref.number}`], token);
 
       return lookupResponseSchema.parse(JSON.parse(output));
     });
@@ -139,8 +171,21 @@ export async function lookupPullRequest(ref: PrRef): Promise<PullRequestResult> 
 
     return { prs, issues: [] };
   } catch (error) {
-    const issue = toIssue(error);
+    const issue = toIssue(error, login);
 
     return { prs: [], issues: [issue] };
   }
+}
+
+/** Only an account with access sees a private repo, so the first account that finds the PR wins. */
+export async function lookupPullRequest(ref: PrRef, allAccounts: boolean): Promise<PullRequestResult> {
+  const gh = await resolveTool('gh');
+  if (!gh) {
+    return { prs: [], issues: [{ kind: 'gh-missing' }] };
+  }
+  const credentials = await loadGhCredentials(gh, allAccounts);
+  const results = await Promise.all(credentials.map((credential) => lookupAs(gh, ref, credential)));
+  const found = results.find(({ issues }) => issues.length === 0);
+
+  return found ?? results[0] ?? { prs: [], issues: [] };
 }

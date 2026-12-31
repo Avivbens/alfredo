@@ -1,9 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { execFile, resolveTool } = vi.hoisted(() => ({ execFile: vi.fn(), resolveTool: vi.fn() }));
+const { execFile, resolveTool, loadGhCredentials } = vi.hoisted(() => ({
+  execFile: vi.fn(),
+  resolveTool: vi.fn(),
+  loadGhCredentials: vi.fn(),
+}));
 
 vi.mock('node:child_process', () => ({ execFile }));
 vi.mock('../system/tools.service', () => ({ resolveTool }));
+vi.mock('../system/gh-accounts.service', () => ({ loadGhCredentials }));
+
+const ACCOUNTS = [
+  { login: 'personal-login', token: 'gho_personal' },
+  { login: 'work-login', token: 'gho_work' },
+];
 
 /** Trimmed from a real `gh api graphql` response; titles, repos and branches replaced with neutral values. */
 const GRAPHQL_RESPONSE = {
@@ -89,7 +99,20 @@ function toSearchResponse(mine: unknown[]): string {
 }
 
 function mockExecFile(stdout: string): void {
-  execFile.mockImplementation((_file, _args, callback) => {
+  execFile.mockImplementation((_file, _args, _options, callback) => {
+    callback(null, stdout, '');
+  });
+}
+
+/** Answers each call by the account its `GH_TOKEN` names; an account with no answer fails with `stderr`. */
+function answerByToken(answers: Record<string, string>, stderr: string): void {
+  execFile.mockImplementation((_file, _args, options: { env: Record<string, string> }, callback) => {
+    const stdout = answers[options.env.GH_TOKEN ?? ''];
+    if (stdout === undefined) {
+      callback(new Error('exit 1'), '', stderr);
+
+      return;
+    }
     callback(null, stdout, '');
   });
 }
@@ -98,6 +121,7 @@ describe('pull-requests.service', () => {
   beforeEach(() => {
     execFile.mockReset();
     resolveTool.mockResolvedValue('/opt/homebrew/bin/gh');
+    loadGhCredentials.mockResolvedValue([{}]);
   });
 
   describe('loadPullRequests', () => {
@@ -105,7 +129,7 @@ describe('pull-requests.service', () => {
       mockExecFile(JSON.stringify(GRAPHQL_RESPONSE));
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      const { prs, issues } = await loadPullRequests();
+      const { prs, issues } = await loadPullRequests(false);
 
       expect(issues).toEqual([]);
       expect(prs.map((pr) => [pr.source, pr.number])).toEqual([
@@ -118,15 +142,55 @@ describe('pull-requests.service', () => {
       expect(execFile).toHaveBeenCalledWith(
         '/opt/homebrew/bin/gh',
         ['api', 'graphql', '-f', expect.stringMatching(/^query=query \{/)],
+        { env: expect.not.objectContaining({ GH_TOKEN: expect.anything() }) },
         expect.any(Function),
       );
+    });
+
+    it('should ask for the credentials of every account only when all accounts is on', async () => {
+      mockExecFile(toSearchResponse([]));
+      const { loadPullRequests } = await import('./pull-requests.service');
+
+      await loadPullRequests(true);
+
+      expect(loadGhCredentials).toHaveBeenCalledWith('/opt/homebrew/bin/gh', true);
+    });
+
+    it('should search once per account with its token and list every account own PRs before review requests', async () => {
+      loadGhCredentials.mockResolvedValue(ACCOUNTS);
+      const personal = JSON.stringify({
+        data: { mine: { nodes: [toNode(1)] }, review: { nodes: [toNode(2)] }, assigned: { nodes: [] } },
+      });
+      answerByToken({ gho_personal: personal, gho_work: toSearchResponse([toNode(3)]) }, '');
+      const { loadPullRequests } = await import('./pull-requests.service');
+
+      const { prs, issues } = await loadPullRequests(true);
+
+      expect(issues).toEqual([]);
+      expect(execFile).toHaveBeenCalledTimes(2);
+      expect(prs.map((pr) => [pr.source, pr.number])).toEqual([
+        ['mine', 1],
+        ['mine', 3],
+        ['review', 2],
+      ]);
+    });
+
+    it('should keep the PRs of the other accounts and name the account that failed', async () => {
+      loadGhCredentials.mockResolvedValue(ACCOUNTS);
+      answerByToken({ gho_personal: toSearchResponse([toNode(1)]) }, 'HTTP 401: Bad credentials\n');
+      const { loadPullRequests } = await import('./pull-requests.service');
+
+      const { prs, issues } = await loadPullRequests(true);
+
+      expect(prs.map(({ number }) => number)).toEqual([1]);
+      expect(issues).toEqual([{ kind: 'failed', reason: 'work-login: HTTP 401: Bad credentials' }]);
     });
 
     it('should list assigned pull requests after review requests, tagged assigned', async () => {
       mockExecFile(JSON.stringify(GRAPHQL_RESPONSE));
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      const { prs } = await loadPullRequests();
+      const { prs } = await loadPullRequests(false);
 
       expect(prs.at(-1)).toMatchObject({
         source: 'assigned',
@@ -141,7 +205,7 @@ describe('pull-requests.service', () => {
       mockExecFile(toSearchResponse([toStackedNode(68, 2)]));
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      const { prs } = await loadPullRequests();
+      const { prs } = await loadPullRequests(false);
 
       expect(prs[0]).toMatchObject({ number: 68, source: 'mine', stack: { number: 68, size: 4, position: 2 } });
     });
@@ -150,7 +214,7 @@ describe('pull-requests.service', () => {
       mockExecFile(toSearchResponse([toStackedNode(68, 2)]));
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      const { prs } = await loadPullRequests();
+      const { prs } = await loadPullRequests(false);
 
       expect(prs.map((pr) => [pr.source, pr.number, pr.stack?.position])).toEqual([
         ['mine', 68, 2],
@@ -167,7 +231,7 @@ describe('pull-requests.service', () => {
       mockExecFile(toSearchResponse([toStackedNode(68, 2)]));
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      const { prs } = await loadPullRequests();
+      const { prs } = await loadPullRequests(false);
 
       expect(prs.map(({ number }) => number)).not.toContain(69);
       expect(prs.map(({ number }) => number)).not.toContain(70);
@@ -178,7 +242,7 @@ describe('pull-requests.service', () => {
       mockExecFile(toSearchResponse([broken, toNode(5, { stackEntry: null, stack: null })]));
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      const { prs, issues } = await loadPullRequests();
+      const { prs, issues } = await loadPullRequests(false);
 
       expect(issues).toEqual([]);
       expect(prs.map((pr) => [pr.source, pr.number, pr.stack])).toEqual([
@@ -189,15 +253,15 @@ describe('pull-requests.service', () => {
 
     it('should retry once without the stack fields and list plain PRs when the stacked request fails', async () => {
       execFile
-        .mockImplementationOnce((_file, _args, callback) => {
+        .mockImplementationOnce((_file, _args, _options, callback) => {
           callback(new Error('exit 1'), '', "Field 'stack' doesn't exist on type 'PullRequest'");
         })
-        .mockImplementationOnce((_file, _args, callback) => {
+        .mockImplementationOnce((_file, _args, _options, callback) => {
           callback(null, toSearchResponse([toNode(5)]), '');
         });
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      const { prs, issues } = await loadPullRequests();
+      const { prs, issues } = await loadPullRequests(false);
 
       expect(issues).toEqual([]);
       expect(execFile).toHaveBeenCalledTimes(2);
@@ -209,27 +273,27 @@ describe('pull-requests.service', () => {
 
     it('should report the second error when the plain request fails too', async () => {
       execFile
-        .mockImplementationOnce((_file, _args, callback) => {
+        .mockImplementationOnce((_file, _args, _options, callback) => {
           callback(new Error('exit 1'), '', 'stack unsupported');
         })
-        .mockImplementationOnce((_file, _args, callback) => {
+        .mockImplementationOnce((_file, _args, _options, callback) => {
           callback(new Error('exit 1'), '', 'network down');
         });
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      expect(await loadPullRequests()).toEqual({
+      expect(await loadPullRequests(false)).toEqual({
         prs: [],
         issues: [{ kind: 'failed', reason: 'network down' }],
       });
     });
 
     it('should not retry when gh is not logged in', async () => {
-      execFile.mockImplementation((_file, _args, callback) => {
+      execFile.mockImplementation((_file, _args, _options, callback) => {
         callback(new Error('exit 4'), '', 'please run:  gh auth login');
       });
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      expect(await loadPullRequests()).toEqual({
+      expect(await loadPullRequests(false)).toEqual({
         prs: [],
         issues: [{ kind: 'gh-unauthenticated' }],
       });
@@ -240,29 +304,29 @@ describe('pull-requests.service', () => {
       resolveTool.mockResolvedValue(null);
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      expect(await loadPullRequests()).toEqual({ prs: [], issues: [{ kind: 'gh-missing' }] });
+      expect(await loadPullRequests(false)).toEqual({ prs: [], issues: [{ kind: 'gh-missing' }] });
       expect(execFile).not.toHaveBeenCalled();
     });
 
     it("should report gh-unauthenticated from gh's stderr", async () => {
-      execFile.mockImplementation((_file, _args, callback) => {
+      execFile.mockImplementation((_file, _args, _options, callback) => {
         callback(new Error('exit 4'), '', 'To get started with GitHub CLI, please run:  gh auth login');
       });
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      expect(await loadPullRequests()).toEqual({
+      expect(await loadPullRequests(false)).toEqual({
         prs: [],
         issues: [{ kind: 'gh-unauthenticated' }],
       });
     });
 
     it('should report any other failure with its trimmed stderr', async () => {
-      execFile.mockImplementation((_file, _args, callback) => {
+      execFile.mockImplementation((_file, _args, _options, callback) => {
         callback(new Error('exit 1'), '', 'network down\n');
       });
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      expect(await loadPullRequests()).toEqual({
+      expect(await loadPullRequests(false)).toEqual({
         prs: [],
         issues: [{ kind: 'failed', reason: 'network down' }],
       });
@@ -272,7 +336,7 @@ describe('pull-requests.service', () => {
       mockExecFile('not json');
       const { loadPullRequests } = await import('./pull-requests.service');
 
-      const { prs, issues } = await loadPullRequests();
+      const { prs, issues } = await loadPullRequests(false);
 
       expect(prs).toEqual([]);
       expect(issues).toEqual([{ kind: 'failed', reason: expect.any(String) }]);
@@ -284,10 +348,13 @@ describe('pull-requests.service', () => {
       mockExecFile(JSON.stringify({ data: { repository: { pullRequest: toNode(5) } } }));
       const { lookupPullRequest } = await import('./pull-requests.service');
 
-      const { prs, issues } = await lookupPullRequest({
-        nameWithOwner: 'avivbens/alfredo',
-        number: 5,
-      });
+      const { prs, issues } = await lookupPullRequest(
+        {
+          nameWithOwner: 'avivbens/alfredo',
+          number: 5,
+        },
+        false,
+      );
 
       expect(issues).toEqual([]);
       expect(prs).toEqual([
@@ -303,10 +370,13 @@ describe('pull-requests.service', () => {
       mockExecFile(JSON.stringify({ data: { repository: { pullRequest: toStackedNode(68, 2) } } }));
       const { lookupPullRequest } = await import('./pull-requests.service');
 
-      const { prs } = await lookupPullRequest({
-        nameWithOwner: 'avivbens/alfredo',
-        number: 68,
-      });
+      const { prs } = await lookupPullRequest(
+        {
+          nameWithOwner: 'avivbens/alfredo',
+          number: 68,
+        },
+        false,
+      );
 
       expect(prs.map((pr) => [pr.source, pr.number, pr.stack?.position])).toEqual([
         ['lookup', 68, 2],
@@ -318,7 +388,7 @@ describe('pull-requests.service', () => {
       mockExecFile(JSON.stringify({ data: { repository: { pullRequest: { number: 5 } } } }));
       const { lookupPullRequest } = await import('./pull-requests.service');
 
-      const { prs, issues } = await lookupPullRequest({ nameWithOwner: 'a/b', number: 5 });
+      const { prs, issues } = await lookupPullRequest({ nameWithOwner: 'a/b', number: 5 }, false);
 
       expect(prs).toEqual([]);
       expect(issues).toEqual([{ kind: 'failed', reason: expect.any(String) }]);
@@ -327,15 +397,15 @@ describe('pull-requests.service', () => {
 
     it('should retry a lookup once without the stack fields', async () => {
       execFile
-        .mockImplementationOnce((_file, _args, callback) => {
+        .mockImplementationOnce((_file, _args, _options, callback) => {
           callback(new Error('exit 1'), '', "Field 'stack' doesn't exist");
         })
-        .mockImplementationOnce((_file, _args, callback) => {
+        .mockImplementationOnce((_file, _args, _options, callback) => {
           callback(null, JSON.stringify({ data: { repository: { pullRequest: toNode(5) } } }), '');
         });
       const { lookupPullRequest } = await import('./pull-requests.service');
 
-      const { prs, issues } = await lookupPullRequest({ nameWithOwner: 'a/b', number: 5 });
+      const { prs, issues } = await lookupPullRequest({ nameWithOwner: 'a/b', number: 5 }, false);
 
       expect(issues).toEqual([]);
       expect(execFile).toHaveBeenCalledTimes(2);
@@ -343,11 +413,37 @@ describe('pull-requests.service', () => {
       expect(prs).toEqual([expect.objectContaining({ number: 5, source: 'lookup' })]);
     });
 
+    it('should return the PR from the account that can see its repo', async () => {
+      loadGhCredentials.mockResolvedValue(ACCOUNTS);
+      const found = JSON.stringify({ data: { repository: { pullRequest: toNode(5) } } });
+      answerByToken({ gho_work: found }, "Could not resolve to a Repository with the name 'a/b'.");
+      const { lookupPullRequest } = await import('./pull-requests.service');
+
+      const { prs, issues } = await lookupPullRequest({ nameWithOwner: 'a/b', number: 5 }, true);
+
+      expect(issues).toEqual([]);
+      expect(prs).toEqual([expect.objectContaining({ number: 5, source: 'lookup' })]);
+      expect(loadGhCredentials).toHaveBeenCalledWith('/opt/homebrew/bin/gh', true);
+    });
+
+    it('should report the active account failure when no account can see the PR', async () => {
+      loadGhCredentials.mockResolvedValue(ACCOUNTS);
+      answerByToken({}, "Could not resolve to a Repository with the name 'a/b'.");
+      const { lookupPullRequest } = await import('./pull-requests.service');
+
+      const { prs, issues } = await lookupPullRequest({ nameWithOwner: 'a/b', number: 5 }, true);
+
+      expect(prs).toEqual([]);
+      expect(issues).toEqual([
+        { kind: 'failed', reason: "personal-login: Could not resolve to a Repository with the name 'a/b'." },
+      ]);
+    });
+
     it('should report gh-missing without spawning', async () => {
       resolveTool.mockResolvedValue(null);
       const { lookupPullRequest } = await import('./pull-requests.service');
 
-      expect(await lookupPullRequest({ nameWithOwner: 'a/b', number: 1 })).toEqual({
+      expect(await lookupPullRequest({ nameWithOwner: 'a/b', number: 1 }, false)).toEqual({
         prs: [],
         issues: [{ kind: 'gh-missing' }],
       });

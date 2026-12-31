@@ -9,19 +9,19 @@ import { loadPullRequests, lookupPullRequest } from './pull-requests.service';
 
 type PrSearchResult = { all: PullRequest[]; matched: PullRequest[]; issues: PrIssue[] };
 
-async function loadAllPullRequests() {
-  const result = await loadPullRequests();
+async function loadAllPullRequests(allAccounts: boolean) {
+  const result = await loadPullRequests(allAccounts);
 
   return { ...result, fetchedAt: Date.now() };
 }
 
-function loadList(cache: Cache, force: boolean) {
+function loadList(cache: Cache, allAccounts: boolean, force: boolean) {
   return loadCached(
     cache,
     PRS_CACHE_KEY,
     PRS_CACHE_TTL,
     cachedPullRequestsSchema,
-    loadAllPullRequests,
+    () => loadAllPullRequests(allAccounts),
     ({ issues }) => !issues.length,
     { force },
   );
@@ -37,18 +37,20 @@ export async function loadPullRequestList({
   cache,
   input,
   ref,
+  allAccounts,
 }: {
   cache: Cache;
   input: string;
   ref: PrRef | null;
+  allAccounts: boolean;
 }): Promise<PrSearchResult> {
   if (ref) {
-    const { prs, issues } = await lookupPullRequest(ref);
+    const { prs, issues } = await lookupPullRequest(ref, allAccounts);
 
     return { all: prs, matched: prs, issues };
   }
 
-  const cached = await loadList(cache, false);
+  const cached = await loadList(cache, allAccounts, false);
   const cachedMatches = matches(input, cached.prs, toSearchText);
   const age = Date.now() - cached.fetchedAt;
   const stale = shouldRefetch(input, cachedMatches.length, age);
@@ -56,7 +58,7 @@ export async function loadPullRequestList({
     return { all: cached.prs, matched: cachedMatches, issues: cached.issues };
   }
 
-  const fresh = await loadList(cache, true);
+  const fresh = await loadList(cache, allAccounts, true);
   const freshMatches = matches(input, fresh.prs, toSearchText);
 
   return { all: fresh.prs, matched: freshMatches, issues: fresh.issues };

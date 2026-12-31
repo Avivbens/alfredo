@@ -15,6 +15,7 @@ describe('settings.model', () => {
         agent_command: 'claude',
         agent_resume_args: '--continue',
         install_after_create: true,
+        all_gh_accounts: false,
         slice_amount: 20,
       });
     });
@@ -26,6 +27,7 @@ describe('settings.model', () => {
         editor_app: 'cursor',
         terminal_app: 'iterm',
         install_after_create: '0',
+        all_gh_accounts: '1',
       });
 
       expect(settings).toMatchObject({
@@ -34,6 +36,7 @@ describe('settings.model', () => {
         editor_app: 'cursor',
         terminal_app: 'iterm',
         install_after_create: false,
+        all_gh_accounts: true,
       });
     });
   });

@@ -21,7 +21,7 @@ import { loadListEntries } from '../services/stacks/stacks.service';
     const ref = parsePrRef(input);
     const [clones, { all, matched, issues: prIssues }] = await Promise.all([
       loadClones(cache, settings),
-      loadPullRequestList({ cache, input, ref }),
+      loadPullRequestList({ cache, input, ref, allAccounts: settings.all_gh_accounts }),
     ]);
 
     const openLayers = toOpenLayers(all);

@@ -67,7 +67,7 @@ describe('pr-search.service', () => {
       const cache = toCache({ prs: [toPr()], issues: [], fetchedAt: NOW - minutesToMilliseconds(1) });
       const { loadPullRequestList } = await import('./pr-search.service');
 
-      const result = await loadPullRequestList({ cache, input: 'login', ref: null });
+      const result = await loadPullRequestList({ cache, input: 'login', ref: null, allAccounts: false });
 
       expect(result).toEqual({ all: [toPr()], matched: [toPr()], issues: [] });
       expect(loadPullRequests).not.toHaveBeenCalled();
@@ -79,7 +79,7 @@ describe('pr-search.service', () => {
       loadPullRequests.mockResolvedValue({ prs: [toPr(), assigned], issues: [] });
       const { loadPullRequestList } = await import('./pr-search.service');
 
-      const result = await loadPullRequestList({ cache, input: 'POC-1/refresh', ref: null });
+      const result = await loadPullRequestList({ cache, input: 'POC-1/refresh', ref: null, allAccounts: false });
 
       expect(loadPullRequests).toHaveBeenCalledTimes(1);
       expect(result).toEqual({ all: [toPr(), assigned], matched: [assigned], issues: [] });
@@ -94,7 +94,7 @@ describe('pr-search.service', () => {
       const cache = toCache({ prs: [toPr()], issues: [], fetchedAt: NOW - secondsToMilliseconds(1) });
       const { loadPullRequestList } = await import('./pr-search.service');
 
-      const result = await loadPullRequestList({ cache, input: 'nothing', ref: null });
+      const result = await loadPullRequestList({ cache, input: 'nothing', ref: null, allAccounts: false });
 
       expect(result.matched).toEqual([]);
       expect(loadPullRequests).not.toHaveBeenCalled();
@@ -109,12 +109,34 @@ describe('pr-search.service', () => {
         cache,
         input: 'owner/app#7',
         ref: { nameWithOwner: 'owner/app', number: 7 },
+        allAccounts: false,
       });
 
       expect(result.matched).toEqual(result.all);
       expect(result.all).toHaveLength(1);
       expect(loadPullRequests).not.toHaveBeenCalled();
       expect(cache.get).not.toHaveBeenCalled();
+    });
+
+    it('should pass the all accounts setting to the list load', async () => {
+      loadPullRequests.mockResolvedValue({ prs: [toPr()], issues: [] });
+      const cache = toCache(null);
+      const { loadPullRequestList } = await import('./pr-search.service');
+
+      await loadPullRequestList({ cache, input: '', ref: null, allAccounts: true });
+
+      expect(loadPullRequests).toHaveBeenCalledWith(true);
+    });
+
+    it('should pass the all accounts setting to the lookup', async () => {
+      lookupPullRequest.mockResolvedValue({ prs: [toPr({ source: 'lookup' })], issues: [] });
+      const cache = toCache(null);
+      const ref = { nameWithOwner: 'owner/app', number: 7 };
+      const { loadPullRequestList } = await import('./pr-search.service');
+
+      await loadPullRequestList({ cache, input: 'owner/app#7', ref, allAccounts: true });
+
+      expect(lookupPullRequest).toHaveBeenCalledWith(ref, true);
     });
   });
 });

@@ -1222,6 +1222,25 @@ https://github.com/Avivbens/alfredo</string>
       <dict>
         <key>config</key>
         <dict>
+          <key>default</key>
+          <false></false>
+          <key>required</key>
+          <false></false>
+          <key>text</key>
+          <string>Every account logged in to gh</string>
+        </dict>
+        <key>description</key>
+        <string>Lists the pull requests of all gh accounts, not only the active account</string>
+        <key>label</key>
+        <string>GitHub accounts</string>
+        <key>type</key>
+        <string>checkbox</string>
+        <key>variable</key>
+        <string>all_gh_accounts</string>
+      </dict>
+      <dict>
+        <key>config</key>
+        <dict>
           <key>defaultvalue</key>
           <integer>20</integer>
           <key>markercount</key>

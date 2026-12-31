@@ -14,6 +14,7 @@ export const settingsSchema = z.object({
   agent_command: z.string().default('claude'),
   agent_resume_args: z.string().default('--continue'),
   install_after_create: alfredSchemas.checkbox().default(true),
+  all_gh_accounts: alfredSchemas.checkbox().default(false),
   slice_amount: alfredSchemas.number().default(20),
 });
 export type Settings = z.infer<typeof settingsSchema>;

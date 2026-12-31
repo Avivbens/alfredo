@@ -49,18 +49,19 @@ The branch is `feat/<name>`, off the latest default branch. Start the name with 
 
 ## Settings
 
-| Setting               | Default         | What it does                                                         |
-| --------------------- | --------------- | -------------------------------------------------------------------- |
-| Pull requests keyword | `wt`            | Lists your pull requests, review requests and assigned pull requests |
-| New task keyword      | `wtn`           | Starts a new task in its own worktree                                |
-| Repo folders          | `~/dev`         | Folders scanned for git clones                                       |
-| Scan depth            | `3`             | How many folders deep to look for clones                             |
-| Editor                | VS Code         | VS Code or Cursor                                                    |
-| Terminal App          | Native Terminal | Native Terminal, Warp or iTerm2                                      |
-| Agent command         | `claude`        | Command that starts an agent session                                 |
-| Agent resume args     | `--continue`    | Added to the command to resume the last session                      |
-| Install dependencies  | on              | Runs the package manager install after creating a worktree           |
-| Number of results     | `20`            | How many rows to show                                                |
+| Setting               | Default         | What it does                                                                        |
+| --------------------- | --------------- | ----------------------------------------------------------------------------------- |
+| Pull requests keyword | `wt`            | Lists your pull requests, review requests and assigned pull requests                |
+| New task keyword      | `wtn`           | Starts a new task in its own worktree                                               |
+| Repo folders          | `~/dev`         | Folders scanned for git clones                                                      |
+| Scan depth            | `3`             | How many folders deep to look for clones                                            |
+| Editor                | VS Code         | VS Code or Cursor                                                                   |
+| Terminal App          | Native Terminal | Native Terminal, Warp or iTerm2                                                     |
+| Agent command         | `claude`        | Command that starts an agent session                                                |
+| Agent resume args     | `--continue`    | Added to the command to resume the last session                                     |
+| Install dependencies  | on              | Runs the package manager install after creating a worktree                          |
+| GitHub accounts       | off             | Lists the pull requests of every account logged in to `gh`, not only the active one |
+| Number of results     | `20`            | How many rows to show                                                               |
 
 ## Demo
 

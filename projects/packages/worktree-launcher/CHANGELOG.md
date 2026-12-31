@@ -1,3 +1,13 @@
+## 1.5.0 (2026-12-31)
+
+### 🚀 Features
+
+- **worktree-launcher:** list the pull requests of every gh account behind a setting ([3a91ab1](https://github.com/Avivbens/alfredo/commit/3a91ab1))
+
+### ❤️ Thank You
+
+- Aviv Ben Shahar
+
 ## 1.4.0 (2026-11-15)
 
 ### 🚀 Features
